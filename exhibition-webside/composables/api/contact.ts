@@ -18,7 +18,7 @@ export function useContactApi() {
         },
 
         /**
-         * 顾问联系人（后端由 #5 实现；接口不可用时返回空列表，页面隐藏顾问区）
+         * 顾问联系人（后台「顾问管理」维护；没有顾问或接口出错时返回空列表，页面隐藏顾问区）
          */
         getConsultants: async () => {
             try {

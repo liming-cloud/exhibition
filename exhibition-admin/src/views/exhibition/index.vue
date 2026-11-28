@@ -47,6 +47,11 @@
       <el-table v-loading="loading" :data="exhibitionList" style="width: 100%" border>
         <el-table-column type="index" label="序号" width="50" />
         <el-table-column prop="name" label="展会名称" />
+        <el-table-column label="主推" width="70" align="center">
+          <template #default="scope: { row: Exhibition }">
+            <el-tag v-if="scope.row.featured" size="small" type="warning">主推</el-tag>
+          </template>
+        </el-table-column>
         <el-table-column prop="exhibitionType" label="展会类型" width="120" align="center">
           <template #default="scope: { row: Exhibition }">
             <el-tag size="small" :type="getExhibitionTypeTagType(scope.row.exhibitionType)">
@@ -86,6 +91,9 @@
               <el-option v-for="(label, value) in ExhibitionTypeMap" :key="value" :label="label" :value="value" />
             </el-select>
           </el-form-item>
+          <el-form-item label="一句话介绍" prop="summary">
+            <el-input v-model="form.summary" maxlength="200" show-word-limit placeholder="选填，显示在官网展会详情标题下方" />
+          </el-form-item>
           <el-form-item label="展会内容" prop="content">
             <Editor v-model="form.content" />
           </el-form-item>
@@ -117,6 +125,19 @@
           <el-form-item label="排序" prop="sort">
             <el-input-number v-model="form.sort" :min="0" :max="999" controls-position="right" />
           </el-form-item>
+          <el-form-item label="主推" prop="featured">
+            <el-switch v-model="form.featured" />
+            <span class="form-tip">未结束的主推展会在官网首页和展会列表里排最前</span>
+          </el-form-item>
+          <el-form-item label="封面图" prop="coverUrl">
+            <el-upload class="avatar-uploader" :action="uploadApi" :show-file-list="false"
+              :on-success="handleUploadSuccess" :before-upload="beforeUpload">
+              <img v-if="form.coverUrl" :src="getImageUrl(form.coverUrl)" class="avatar" />
+              <el-icon v-else class="avatar-uploader-icon"><Plus /></el-icon>
+            </el-upload>
+            <el-button v-if="form.coverUrl" type="danger" link class="ml8" @click="form.coverUrl = null">移除</el-button>
+            <span class="form-tip">选填，显示在官网展会详情页顶部</span>
+          </el-form-item>
         </el-form>
         <template #footer>
           <div class="dialog-footer">
@@ -133,6 +154,9 @@
 import {computed, nextTick, onMounted, reactive, ref} from 'vue'
 import type {FormInstance} from 'element-plus'
 import {ElMessage, ElMessageBox} from 'element-plus'
+import {Plus} from '@element-plus/icons-vue'
+import {getImageUrl} from '@/utils/request'
+import {prepareImage} from '@/utils/image'
 import {addExhibition, delExhibition, findGlobalArea, getExhibition, listExhibition, updateExhibition} from '@/api/exhibition'
 import type {Exhibition, ExhibitionQuery, GlobalArea} from '@/types/exhibition'
 import {ExhibitionType, ExhibitionTypeMap} from '@/types/exhibition'
@@ -166,8 +190,13 @@ const form = reactive<Exhibition>({
   sort: 0,
   country: 0,
   countryName: '',
-  exhibitionType: ExhibitionType.ENERGY
+  exhibitionType: ExhibitionType.ENERGY,
+  featured: false,
+  coverUrl: null,
+  summary: null
 })
+
+const uploadApi = '/api/file/upload'
 
 // 表单验证规则
 const rules = reactive({
@@ -321,8 +350,9 @@ const submitForm = async () => {
   exhibitionRef.value?.validate(async (valid) => {
     if (valid) {
       try {
-        const { id, name, exhibitionType, content, location, startDate, endDate, country, sort } = form
-        const data = { name, exhibitionType, content, location, startDate, endDate, country, sort }
+        const { id, name, exhibitionType, content, location, startDate, endDate, country, sort, featured, coverUrl, summary } = form
+        const data = { name, exhibitionType, content, location, startDate, endDate, country, sort, featured, coverUrl,
+          summary: summary?.trim() || null }
         await (id ? updateExhibition(id, data) : addExhibition(data))
         ElMessage.success('保存成功')
         open.value = false
@@ -376,8 +406,23 @@ const reset = () => {
   form.country = 0
   form.countryName = ''
   form.exhibitionType = ExhibitionType.ENERGY
+  form.featured = false
+  form.coverUrl = null
+  form.summary = null
   selectedContinent.value = ''
 }
+
+/** 封面上传成功回调 */
+const handleUploadSuccess = (res: any) => {
+  if (res.code === 200) {
+    form.coverUrl = res.data
+  } else {
+    ElMessage.error('上传失败')
+  }
+}
+
+/** 上传前的校验与压缩 */
+const beforeUpload = (file: File) => prepareImage(file, 5)
 
 /** 取消按钮操作 */
 const cancel = () => {
@@ -426,6 +471,45 @@ onMounted(() => {
   margin-top: 8px;
   color: var(--el-text-color-secondary);
   font-size: 12px;
+}
+
+.form-tip {
+  margin-left: 12px;
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+}
+
+.ml8 {
+  margin-left: 8px;
+}
+
+.avatar-uploader {
+  width: 178px;
+  height: 100px;
+  border: 1px dashed var(--el-border-color);
+  border-radius: 6px;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.avatar-uploader:hover {
+  border-color: var(--el-color-primary);
+}
+
+.avatar-uploader-icon {
+  font-size: 28px;
+  color: #8c939d;
+  width: 178px;
+  height: 100px;
+  text-align: center;
+  line-height: 100px;
+}
+
+.avatar {
+  width: 178px;
+  height: 100px;
+  object-fit: cover;
+  display: block;
 }
 
 .area-select {

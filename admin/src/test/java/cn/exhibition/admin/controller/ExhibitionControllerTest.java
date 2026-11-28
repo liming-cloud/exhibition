@@ -75,6 +75,63 @@ class ExhibitionControllerTest {
     }
 
     @Test
+    void add_featuredDefaultsToFalse() throws Exception {
+        mvc.perform(post("/exhibition/add").contentType(MediaType.APPLICATION_JSON).content(BODY))
+                .andExpect(status().isOk());
+
+        ArgumentCaptor<ExhibitionDetailPo> saved = ArgumentCaptor.forClass(ExhibitionDetailPo.class);
+        verify(mapper).insert(saved.capture());
+        assertThat(saved.getValue().getFeatured()).isFalse();
+        assertThat(saved.getValue().getCoverUrl()).isNull();
+        assertThat(saved.getValue().getSummary()).isNull();
+    }
+
+    @Test
+    void add_savesFeaturedCoverAndSummary() throws Exception {
+        mvc.perform(post("/exhibition/add").contentType(MediaType.APPLICATION_JSON)
+                        .content(BODY.replace("\"sort\":1,",
+                                "\"sort\":1,\"featured\":true,\"coverUrl\":\"2026/11/a.png\",\"summary\":\"中东最大能源展\",")))
+                .andExpect(status().isOk());
+
+        ArgumentCaptor<ExhibitionDetailPo> saved = ArgumentCaptor.forClass(ExhibitionDetailPo.class);
+        verify(mapper).insert(saved.capture());
+        assertThat(saved.getValue().getFeatured()).isTrue();
+        assertThat(saved.getValue().getCoverUrl()).isEqualTo("2026/11/a.png");
+        assertThat(saved.getValue().getSummary()).isEqualTo("中东最大能源展");
+    }
+
+    @Test
+    void add_rejectsLongSummary() throws Exception {
+        mvc.perform(post("/exhibition/add").contentType(MediaType.APPLICATION_JSON)
+                        .content(BODY.replace("\"sort\":1,", "\"sort\":1,\"summary\":\"" + "介".repeat(201) + "\",")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.msg").value("一句话介绍不能超过 200 个字"));
+        verify(mapper, never()).insert(any(ExhibitionDetailPo.class));
+    }
+
+    @Test
+    void featured_returnsUpcomingFeaturedFromToday() throws Exception {
+        ExhibitionListVo row = new ExhibitionListVo();
+        row.setId(5);
+        row.setName("迪拜能源展");
+        row.setFeatured(true);
+        row.setCoverUrl("2026/11/a.png");
+        row.setSummary("中东最大能源展");
+        when(mapper.selectFeatured(any(LocalDate.class))).thenReturn(List.of(row));
+
+        mvc.perform(get("/exhibition/featured"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].id").value(5))
+                .andExpect(jsonPath("$.data[0].featured").value(true))
+                .andExpect(jsonPath("$.data[0].coverUrl").value("2026/11/a.png"))
+                .andExpect(jsonPath("$.data[0].summary").value("中东最大能源展"))
+                .andExpect(jsonPath("$.data[0].content").doesNotExist());
+
+        // 用今天判断是否结束
+        verify(mapper).selectFeatured(LocalDate.now());
+    }
+
+    @Test
     void add_acceptsOneDayExhibition() throws Exception {
         mvc.perform(post("/exhibition/add").contentType(MediaType.APPLICATION_JSON)
                         .content(BODY.replace("2026-03-03", "2026-03-01")))

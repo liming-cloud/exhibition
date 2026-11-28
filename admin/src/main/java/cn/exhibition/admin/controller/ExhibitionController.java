@@ -62,6 +62,14 @@ public class ExhibitionController {
         return TableDataInfo.build(page);
     }
 
+    /**
+     * 未结束的主推展会，按 sort 排序
+     */
+    @GetMapping("/featured")
+    public R<List<ExhibitionListVo>> featured() {
+        return R.ok(exhibitionService.featured());
+    }
+
     @GetMapping("/area")
     public R<List<GlobalAreaPo>> findGlobalArea() {
         return R.ok(globalAreaMapper.selectList());

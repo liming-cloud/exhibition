@@ -31,6 +31,18 @@ CREATE TABLE IF NOT EXISTS `cases` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='项目案例';
 
+CREATE TABLE IF NOT EXISTS `consultant` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `name` varchar(50) NOT NULL COMMENT '姓名',
+  `title` varchar(50) NOT NULL COMMENT '负责区域，如「欧洲展会顾问」',
+  `phone` varchar(30) NOT NULL COMMENT '电话',
+  `wechat` varchar(50) DEFAULT NULL COMMENT '微信号',
+  `sort` int NOT NULL DEFAULT 0 COMMENT '排序，小的在前',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='顾问联系人';
+
 CREATE TABLE IF NOT EXISTS `contact_info` (
   `id` int unsigned NOT NULL AUTO_INCREMENT COMMENT '主键ID',
   `company_profile` text COMMENT '公司简介',
@@ -56,6 +68,9 @@ CREATE TABLE IF NOT EXISTS `exhibition_detail` (
   `country` int DEFAULT NULL COMMENT '展会国家',
   `country_name` varchar(50) DEFAULT NULL COMMENT '国家名称',
   `exhibition_type` varchar(10) NOT NULL DEFAULT 'ENERGY' COMMENT '''展会类型：能源展/电梯展/医疗展''',
+  `featured` tinyint(1) NOT NULL DEFAULT 0 COMMENT '主推展会',
+  `cover_url` varchar(255) DEFAULT NULL COMMENT '封面图',
+  `summary` varchar(200) DEFAULT NULL COMMENT '一句话介绍',
   `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`),

@@ -16,11 +16,16 @@ import java.util.List;
 public interface ExhibitionDetailMapper extends BaseMapperPlus<ExhibitionDetailPo,ExhibitionDetailPo> {
 
     /**
-     * 列表分页：未结束的按开始日期升序在前，已结束的按开始日期倒序在后；同一天按 sort、id 升序
+     * 列表分页：未结束的在前（主推的排最前，再按开始日期升序），已结束的按开始日期倒序在后；同一天按 sort、id 升序
      *
      * @param today 判断是否结束的日期，结束日期早于它的算已结束
      */
     IPage<ExhibitionListVo> selectListPage(IPage<ExhibitionListVo> page, @Param("q") ExhibitionBo query, @Param("today") LocalDate today);
+
+    /**
+     * 未结束的主推展会，按 sort、id 升序
+     */
+    List<ExhibitionListVo> selectFeatured(@Param("today") LocalDate today);
 
     /**
      * 有展会的国家，带展会总数和未结束数，按国家 id 排序

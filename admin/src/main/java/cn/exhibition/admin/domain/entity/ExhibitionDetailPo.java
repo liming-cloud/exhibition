@@ -2,6 +2,7 @@ package cn.exhibition.admin.domain.entity;
 
 import cn.exhibition.admin.domain.enums.ExhibitionType;
 import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -68,6 +69,24 @@ public class ExhibitionDetailPo {
      */
     @TableField(value = "exhibition_type")
     private ExhibitionType exhibitionType;
+
+    /**
+     * 主推展会：未结束的在列表里排最前
+     */
+    @TableField(value = "featured")
+    private Boolean featured;
+
+    /**
+     * 封面图，上传接口返回的相对路径；修改时传空会清空
+     */
+    @TableField(value = "cover_url", updateStrategy = FieldStrategy.ALWAYS)
+    private String coverUrl;
+
+    /**
+     * 一句话介绍；修改时传空会清空
+     */
+    @TableField(value = "summary", updateStrategy = FieldStrategy.ALWAYS)
+    private String summary;
 
     /**
      * 创建时间，新增时由后端填写

@@ -45,6 +45,17 @@ public class ExhibitionDto {
     @NotNull(message = "请选择展会类型")
     private ExhibitionType exhibitionType;
 
+    /**
+     * 不传时为否
+     */
+    private boolean featured;
+
+    @Size(max = 255, message = "封面图地址过长")
+    private String coverUrl;
+
+    @Size(max = 200, message = "一句话介绍不能超过 200 个字")
+    private String summary;
+
     @AssertTrue(message = "结束日期不能早于开始日期")
     public boolean isDateRangeValid() {
         return startDate == null || endDate == null || !endDate.isBefore(startDate);
