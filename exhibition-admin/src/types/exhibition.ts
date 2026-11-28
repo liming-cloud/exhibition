@@ -36,6 +36,12 @@ export interface Exhibition {
   sort: number
   /** 展会类型 */
   exhibitionType: ExhibitionType
+  /** 主推：未结束的在官网列表里排最前 */
+  featured: boolean
+  /** 封面图（上传接口返回的相对路径），可不填 */
+  coverUrl: string | null
+  /** 一句话介绍，可不填 */
+  summary: string | null
 }
 
 /** 展会查询参数 */

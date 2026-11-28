@@ -25,9 +25,9 @@ export interface Exhibition {
   countryName: string
   exhibitionType: ExhibitionType // 修改为枚举类型
   createTime?: string
-  featured?: boolean // 新增约定：主推展会（Issue #5 后端实现前为空）
-  coverUrl?: string // 新增约定：封面图（#5）
-  summary?: string // 新增约定：一句话简介（#5）
+  featured?: boolean // 主推展会：未结束的在列表里排最前（#5）
+  coverUrl?: string | null // 封面图，后台可不填（#5）
+  summary?: string | null // 一句话简介，后台可不填（#5）
 }
 
 /** 有展会的国家及展会数量（/exhibition/countries） */

@@ -31,6 +31,12 @@ public class ExhibitionListVo {
 
     private ExhibitionType exhibitionType;
 
+    private Boolean featured;
+
+    private String coverUrl;
+
+    private String summary;
+
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createTime;
 }

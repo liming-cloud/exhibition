@@ -30,6 +30,11 @@ public interface ExhibitionDetailService {
 
     IPage<ExhibitionListVo> page(PageQuery pageQuery, ExhibitionBo exhibitionBo);
 
+    /**
+     * 未结束的主推展会
+     */
+    List<ExhibitionListVo> featured();
+
     List<CountryStatVo> countryStats();
 
     List<Integer> years();

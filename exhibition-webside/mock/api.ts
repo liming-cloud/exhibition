@@ -40,12 +40,13 @@ const newestFirst = (a: { id: number; createTime: string }, b: { id: number; cre
 const today = () => new Date().toISOString().slice(0, 10)
 const continentOf = (countryId: number) => areas.find(a => a.id === countryId)?.continentName
 
-// 与后端一致：未结束的按开始日期升序在前，已结束的按开始日期倒序在后，同一天按 sort、id
+// 与后端一致：未结束的在前（主推的排最前，再按开始日期升序），已结束的按开始日期倒序在后，同一天按 sort、id
 type MockExhibition = (typeof exhibitions)[number]
 const exhibitionOrder = (t: string) => (a: MockExhibition, b: MockExhibition) => {
   const aEnded = a.endDate < t
   const bEnded = b.endDate < t
   if (aEnded !== bEnded) return aEnded ? 1 : -1
+  if (!aEnded && a.featured !== b.featured) return a.featured ? -1 : 1
   const byStart = aEnded ? b.startDate.localeCompare(a.startDate) : a.startDate.localeCompare(b.startDate)
   return byStart || a.sort - b.sort || a.id - b.id
 }
@@ -83,8 +84,16 @@ export const mockApi = (path: string, query: Record<string, any>) => {
   }
   if (path === '/exhibition/years')
     return ok([...new Set(exhibitions.map(item => Number(item.startDate.slice(0, 4))))].sort((a, b) => a - b))
-  // 新增约定：主推展会
-  if (path === '/exhibition/featured') return ok(exhibitions.filter(item => item.featured))
+  // 未结束的主推展会，按 sort、id
+  if (path === '/exhibition/featured') {
+    const t = today()
+    return ok(
+      exhibitions
+        .filter(item => item.featured && item.endDate >= t)
+        .sort((a, b) => a.sort - b.sort || a.id - b.id)
+        .map(withoutContent)
+    )
+  }
   if (path.startsWith('/exhibition/detail/')) return detail(exhibitions)
   if (path === '/exhibition/registration/submit') return ok(null)
   if (path === '/information/page')

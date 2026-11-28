@@ -18,7 +18,7 @@ export interface ContactInfo {
     companyProfile: string
 } 
 /**
- * 顾问联系人（GET /contact/consultants，后端由 Issue #5 实现）
+ * 顾问联系人（GET /contact/consultants，后台「顾问管理」维护）
  */
 export interface Consultant {
     id: number

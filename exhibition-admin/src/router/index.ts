@@ -60,6 +60,12 @@ const routes: RouteRecordRaw[] = [
         name: 'Contact',
         component: () => import('../views/contact/index.vue'),
         meta: { title: '联系信息管理', requiresAuth: true }
+      },
+      {
+        path: 'consultant',
+        name: 'Consultant',
+        component: () => import('../views/consultant/index.vue'),
+        meta: { title: '顾问管理', requiresAuth: true }
       }
     ]
   },

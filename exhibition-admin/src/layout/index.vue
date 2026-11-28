@@ -53,6 +53,11 @@ const menuItems = [
     icon: 'Phone',
     title: '联系信息管理',
     path: '/admin/contact'
+  },
+  {
+    icon: 'Avatar',
+    title: '顾问管理',
+    path: '/admin/consultant'
   }
 ]
 </script>
