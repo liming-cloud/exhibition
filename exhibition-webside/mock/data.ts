@@ -17,6 +17,8 @@ const areaRows: [string, string, string, string][] = [
   ['EU', '欧洲', 'GB', '英国'],
   ['EU', '欧洲', 'RU', '俄罗斯'],
   ['EU', '欧洲', 'PL', '波兰'],
+  // 坐标表里没有的国家，地图按 countryCode 取位置（#28）
+  ['EU', '欧洲', 'TR', '土耳其'],
   ['NA', '北美洲', 'US', '美国'],
   ['NA', '北美洲', 'MX', '墨西哥'],
   ['NA', '北美洲', 'CA', '加拿大'],
@@ -356,6 +358,15 @@ const exhibitionRows: [string, string, string, string, string, string, boolean][
     '2026-05-26',
     '2026-05-29',
     'ELEVATOR',
+    false
+  ],
+  [
+    '土耳其伊斯坦布尔国际太阳能展览会 SolarEX Istanbul',
+    '土耳其',
+    '伊斯坦布尔展览中心',
+    '2027-04-08',
+    '2027-04-10',
+    'ENERGY',
     false
   ]
 ]

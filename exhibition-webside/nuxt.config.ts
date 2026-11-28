@@ -77,7 +77,6 @@ export default defineNuxtConfig({
   },
 
   plugins: [
-    '~/plugins/echarts.ts',
     // mock 模式：浏览器端 /api 请求同样返回模拟数据（静态部署时没有服务端）
     ...(mock ? [{ src: '~/mock/client.ts', mode: 'client' as const }] : [])
   ],
