@@ -23,7 +23,6 @@
     "@types/echarts": "^4.9.22",
     "axios": "^1.5.0",
     "echarts": "^5.5.1",
-    "echarts-gl": "^2.0.9",
     "element-plus": "^2.9.1",
     "leaflet": "^1.9.4",
     "nuxt": "^3.7.4",

@@ -3,16 +3,17 @@
 </template>
 
 <script setup lang="ts">
-import * as echarts from 'echarts'
+import type { EChartsType } from 'echarts/core'
 import type { CountryStat } from '~/types/exhibition'
-import { countryCoordinates } from '~/constants/countryCoordinates'
 
 // 有展会的国家及数量由首页传入（与下方展会项目板块共用），点击国家通知父组件筛选
 const props = defineProps<{ countries: CountryStat[]; selected: number | null }>()
 const emit = defineEmits<{ select: [countryId: number] }>()
 
 const chartContainer = ref<HTMLElement | null>(null)
-let chart: echarts.ECharts | null = null
+let chart: EChartsType | null = null
+// 地图数据加载后才有：按国家取经纬度
+const locate = shallowRef<((country: CountryStat) => [number, number] | undefined) | null>(null)
 
 // 主色取自 CSS 变量，保证地图与页面同色
 const themeColor = (shade: number) => {
@@ -22,15 +23,16 @@ const themeColor = (shade: number) => {
   return `rgb(${value.trim().split(/\s+/).join(',')})`
 }
 
-const scatterData = computed(() =>
-  props.countries
-    .filter(c => countryCoordinates[c.countryName])
-    .map(c => ({
-      name: c.countryName,
-      countryId: c.id,
-      value: [...countryCoordinates[c.countryName].coordinates, c.exhibitionCount]
-    }))
-)
+const scatterData = computed(() => {
+  const at = locate.value
+  if (!at) return []
+  return props.countries.flatMap(c => {
+    const point = at(c)
+    return point
+      ? [{ name: c.countryName, countryId: c.id, value: [...point, c.exhibitionCount] }]
+      : []
+  })
+})
 
 // 颜色每次渲染时从当前配色读取；选中的国家用深色加粗边框
 const render = () => {
@@ -48,9 +50,20 @@ const render = () => {
   })
 }
 
-onMounted(() => {
-  if (!chartContainer.value) return
-  chart = echarts.init(chartContainer.value)
+let observer: IntersectionObserver | undefined
+let unmounted = false
+
+// echarts 和地图数据在地图快进入视口时才下载
+const start = async () => {
+  let map
+  try {
+    map = await import('~/utils/worldMap').then(m => m.loadWorldMap())
+  } catch (error) {
+    console.error('Failed to load world map:', error)
+    return
+  }
+  if (unmounted || !chartContainer.value) return
+  chart = map.init(chartContainer.value)
   chart.setOption({
     tooltip: {
       trigger: 'item',
@@ -83,18 +96,37 @@ onMounted(() => {
       }
     ]
   })
-  render()
   chart.on('click', (p: any) => {
     if (typeof p.data?.countryId === 'number') emit('select', p.data.countryId)
   })
+  locate.value = map.locate
+  render()
+  const missing = props.countries
+    .filter(c => !map.locate(c))
+    .map(c => `${c.countryName}(${c.countryCode})`)
+  if (missing.length) console.warn('以下国家找不到地图位置，未在地图上显示：', missing.join('、'))
+}
 
-  const onResize = () => chart?.resize()
+const onResize = () => chart?.resize()
+onMounted(() => {
+  if (!chartContainer.value) return
+  observer = new IntersectionObserver(
+    entries => {
+      if (!entries.some(e => e.isIntersecting)) return
+      observer?.disconnect()
+      start()
+    },
+    { rootMargin: '200px' }
+  )
+  observer.observe(chartContainer.value)
   window.addEventListener('resize', onResize)
-  onUnmounted(() => {
-    window.removeEventListener('resize', onResize)
-    chart?.dispose()
-    chart = null
-  })
+})
+onUnmounted(() => {
+  unmounted = true
+  observer?.disconnect()
+  window.removeEventListener('resize', onResize)
+  chart?.dispose()
+  chart = null
 })
 
 watch([scatterData, () => props.selected], render)
