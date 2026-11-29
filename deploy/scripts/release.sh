@@ -15,6 +15,16 @@ node_major=$(node -p 'process.versions.node.split(".")[0]')
 command -v pnpm >/dev/null || die "未找到 pnpm"
 command -v mvn >/dev/null || die "未找到 mvn"
 
+# 后台登录密码在构建时编进前端，来自 gitignore 的 exhibition-admin/.env.local（worktree 里没有这个文件）
+ADMIN_ENV="$ROOT/exhibition-admin/.env.local"
+if [ -z "${VITE_ADMIN_PASSWORD:-}" ]; then
+  grep -q '^VITE_ADMIN_PASSWORD=.' "$ADMIN_ENV" 2>/dev/null ||
+    die "缺少后台登录密码：在 $ADMIN_ENV 写入 VITE_ADMIN_PASSWORD=...（worktree 里从主目录复制该文件）"
+  if grep -qE "^VITE_ADMIN_PASSWORD=[^\"']*#" "$ADMIN_ENV"; then
+    log "注意：VITE_ADMIN_PASSWORD 含 # 且没加引号，# 及之后会被当成注释，实际密码只取 # 之前的部分"
+  fi
+fi
+
 pnpm_install() {
   if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile; else pnpm install; fi
 }
