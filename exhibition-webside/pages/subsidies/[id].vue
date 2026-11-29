@@ -20,10 +20,7 @@
           <dd class="mt-1 text-lg font-bold text-primary-700">{{ formatSubsidyPrice(detail.price) }}</dd>
         </div>
       </dl>
-      <!-- 正文：比例/限额表格在容器内横向滚动；统一渲染组件见 #30 -->
-      <div class="mt-8 overflow-x-auto">
-        <div class="prose prose-neutral max-w-none" v-html="detail.content"></div>
-      </div>
+      <RichContent class="mt-8" :html="detail.content" />
       <NuxtLink to="/subsidies" class="btn btn-ghost mt-10 px-0">
         <i class="fas fa-arrow-left text-xs"></i>返回补贴政策
       </NuxtLink>
@@ -36,6 +33,7 @@
 <script setup lang="ts">
 import AppBreadcrumb from '~/components/common/AppBreadcrumb.vue'
 import ConsultBar from '~/components/common/ConsultBar.vue'
+import RichContent from '~/components/common/RichContent.vue'
 
 const route = useRoute()
 const api = useApi()

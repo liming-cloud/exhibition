@@ -12,10 +12,7 @@
         :alt="detail.title"
         class="mt-6 max-h-[420px] w-full rounded-lg object-cover bg-neutral-100"
       />
-      <!-- 正文：超宽图片/表格在容器内横向滚动，不撑破手机端；统一渲染组件见 #30 -->
-      <div class="mt-8 overflow-x-auto">
-        <div class="prose prose-neutral max-w-none" v-html="detail.content"></div>
-      </div>
+      <RichContent class="mt-8" :html="detail.content" />
       <NuxtLink to="/news" class="btn btn-ghost mt-10 px-0">
         <i class="fas fa-arrow-left text-xs"></i>返回市场简讯
       </NuxtLink>
@@ -32,6 +29,7 @@
 <script setup lang="ts">
 import AppBreadcrumb from '~/components/common/AppBreadcrumb.vue'
 import ConsultBar from '~/components/common/ConsultBar.vue'
+import RichContent from '~/components/common/RichContent.vue'
 
 const route = useRoute()
 const api = useApi()

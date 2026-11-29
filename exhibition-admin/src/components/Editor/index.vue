@@ -13,6 +13,7 @@
       :mode="mode"
       @onCreated="handleCreated"
       @onChange="handleChange"
+      @customPaste="handlePaste"
     />
   </div>
 </template>
@@ -24,6 +25,7 @@ import '@wangeditor/editor/dist/css/style.css'
 import {ElMessage} from 'element-plus'
 import {getImageUrl} from '@/utils/request'
 import {prepareImage} from '@/utils/image'
+import {cleanRichHtml} from '@/utils/richText'
 
 const props = defineProps({
   modelValue: {
@@ -87,6 +89,15 @@ const handleCreated = (editor: any) => {
   nextTick(() => {
     valueHtml.value = props.modelValue
   })
+}
+
+// 从 Word/WPS 粘贴：先去掉字体字号、本机图片、脚本等再插入；纯文本、截图走默认粘贴
+const handlePaste = (editor: any, event: ClipboardEvent, callback: (allow: boolean) => void) => {
+  const html = event.clipboardData?.getData('text/html')
+  if (!html) return callback(true)
+  editor.dangerouslyInsertHtml(cleanRichHtml(html))
+  event.preventDefault()
+  callback(false)
 }
 
 // 编辑器内容变化时触发

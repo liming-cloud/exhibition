@@ -16,10 +16,8 @@
         preview-teleported
         class="mt-6 aspect-[16/9] w-full rounded-lg bg-neutral-100"
       />
-      <!-- 正文：超宽内容在容器内横向滚动；图片原生懒加载、点开放大；统一渲染组件见 #30 -->
-      <div class="mt-8 overflow-x-auto">
-        <div class="prose prose-neutral max-w-none [&_img]:cursor-zoom-in" @click="openImage" v-html="content"></div>
-      </div>
+      <!-- 正文图片点开放大 -->
+      <RichContent class="mt-8 [&_img]:cursor-zoom-in" :html="detail.content" @click="openImage" />
       <el-image-viewer
         v-if="viewer"
         :url-list="viewer.urls"
@@ -43,6 +41,7 @@
 <script setup lang="ts">
 import AppBreadcrumb from '~/components/common/AppBreadcrumb.vue'
 import ConsultBar from '~/components/common/ConsultBar.vue'
+import RichContent from '~/components/common/RichContent.vue'
 
 const route = useRoute()
 const api = useApi()
@@ -55,9 +54,6 @@ if (error.value) {
 if (!detail.value) {
   throw createError({ statusCode: 404, message: '案例不存在', fatal: true })
 }
-
-// 正文多图：补上原生懒加载
-const content = computed(() => (detail.value?.content ?? '').replace(/<img(?![^>]*\bloading=)/g, '<img loading="lazy"'))
 
 const viewer = ref<{ urls: string[]; index: number } | null>(null)
 const openImage = (e: MouseEvent) => {

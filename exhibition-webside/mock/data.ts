@@ -436,6 +436,19 @@ const articleContent = (title: string) => `
 <p>展会结束后一周内是跟进客户的黄金期，按意向等级分批联系，效果最好。</p>
 `
 
+// 模拟从 Word/WPS 粘贴的正文：宋体、彩字、固定宽度、宽表格、本机图片、脚本，用来核对 RichContent 的清洗与手机端排版（#30）
+const wordPasteContent = (title: string) => `
+<p style="text-align: justify; text-indent: 24pt;"><span style="font-family: 宋体; font-size: 14pt; color: rgb(0, 0, 0);">${title}。以下是 2027 年重点能源展会的时间与展位费参考，</span><strong><span style="font-family: 宋体; color: rgb(255, 0, 0);">展位有限，请尽早预订</span></strong><span style="font-family: 宋体;">。</span></p>
+<p class="MsoNormal" style="width: 900px; background-color: rgb(255, 255, 0); font-family: Arial;">固定宽度 900px 的段落，带黄色高亮。</p>
+<table style="width: 800px;" border="1"><thead><tr><th>展会</th><th>城市</th><th>时间</th><th>标准展位</th><th>特装光地</th><th>补贴</th></tr></thead>
+<tbody><tr><td>Intersolar Europe</td><td>慕尼黑</td><td>2027-06-23 至 06-25</td><td>¥ 68,000 / 9㎡</td><td>¥ 6,800 / ㎡</td><td>可申请</td></tr>
+<tr><td>Middle East Energy</td><td>迪拜</td><td>2027-04-07 至 04-09</td><td>¥ 52,000 / 9㎡</td><td>¥ 5,200 / ㎡</td><td>可申请</td></tr></tbody></table>
+<p><img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='600'%3E%3Crect width='100%25' height='100%25' fill='%23ee8744'/%3E%3C/svg%3E" alt="展会现场" style="width: 1200px; height: 600px;"></p>
+<p><img src="file:////Users/demo/Library/Containers/com.kingsoft.wpsoffice.mac/Data/tmp/ksohtml/wps1.jpg" alt=""></p>
+<script>console.error('script 未被过滤')</script>
+<p onclick="alert(1)">点击这段不应弹窗。</p>
+`
+
 const informationTitles = [
   '2027 年海外重点能源展会日历发布',
   '中东电力市场需求持续增长，光伏储能成热点',
@@ -459,7 +472,7 @@ export const informations = informationTitles.map((title, i) => {
   return {
     id: i + 1,
     title,
-    content: articleContent(title),
+    content: i === 0 ? wordPasteContent(title) : articleContent(title),
     coverUrl: 'mock/news.svg',
     createTime: `2026-10-${day} 09:30:00`,
     updateTime: `2026-10-${day} 09:30:00`

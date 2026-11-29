@@ -44,9 +44,9 @@
       </aside>
 
       <div class="min-w-0 lg:order-1 space-y-10">
-        <!-- 正文为空时隐藏；超宽表格在正文内横向滚动，统一渲染组件见 #30 -->
-        <section v-if="hasContent" class="overflow-x-auto">
-          <div class="prose prose-neutral max-w-none" v-html="exhibition.content"></div>
+        <!-- 正文为空时隐藏 -->
+        <section v-if="hasContent">
+          <RichContent :html="exhibition.content" />
         </section>
 
         <!-- 负责顾问：sort 前 2 位（D6），接口无数据时隐藏 -->
@@ -99,6 +99,7 @@ import ListRow from '~/components/common/ListRow.vue'
 import DateBlock from '~/components/common/DateBlock.vue'
 import ConsultantCard from '~/components/common/ConsultantCard.vue'
 import RegistrationModal from '~/components/common/RegistrationModal.vue'
+import RichContent from '~/components/common/RichContent.vue'
 
 definePageMeta({ hideContactBar: true })
 
@@ -136,7 +137,7 @@ const consultants = computed(() => extra.value?.consultants ?? [])
 
 const ended = computed(() => !isUpcoming(exhibition.value!))
 const typeLabel = computed(() => ExhibitionTypeMap[exhibition.value!.exhibitionType])
-const hasContent = computed(() => !!toSummary(exhibition.value?.content, 1) || /<img|<table/i.test(exhibition.value?.content ?? ''))
+const hasContent = computed(() => !!toSummary(exhibition.value?.content, 1) || /<img|<table/i.test(cleanRichHtml(exhibition.value?.content)))
 const facts = computed(() => {
   const e = exhibition.value!
   return [
