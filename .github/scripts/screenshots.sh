@@ -55,6 +55,18 @@ for item in "${PAGES[@]}"; do
   ROWS+="<div class=\"pair\"><img src=\"$name-1440.png\" loading=\"lazy\"><img class=\"m\" src=\"$name-375.png\" loading=\"lazy\"></div></section>"
 done
 
+# 后台原型（站点下的 admin/）：登录后逐页截图，只截桌面宽度
+if [ -d "$SITE/admin" ]; then
+  PW=$(mktemp -d)
+  npm install --prefix "$PW" --no-save --silent playwright@1 >/dev/null
+  NODE_PATH="$PW/node_modules" node "$(dirname "$0")/admin-screenshots.cjs" "$BASE/admin/" "$OUT" > "$PW/shots.txt"
+  ROWS+="<h1>后台原型截图（桌面 1440）</h1>"
+  while IFS='|' read -r file route; do
+    ROWS+="<section><h2>${file%.png} <a href=\"../admin/#$route\" target=\"_blank\">打开页面</a></h2>"
+    ROWS+="<div class=\"pair\"><img src=\"$file\" loading=\"lazy\"></div></section>"
+  done < "$PW/shots.txt"
+fi
+
 cat > "$OUT/index.html" <<EOF
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><title>原型截图</title>
@@ -63,7 +75,7 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin
 h1{font-size:22px}h2{font-size:16px;margin:32px 0 12px}h2 a{font-size:13px;margin-left:12px}
 .warn{color:#dc2626;font-size:13px;margin-left:12px}.pair{display:flex;gap:16px;align-items:flex-start}.pair img{width:72%;border:1px solid #d4d4d8;background:#fff}.pair img.m{width:22%}
 </style></head><body>
-<h1>官网原型截图（桌面 1440 / 手机 375）</h1>
+<h1>原型截图：官网（桌面 1440 / 手机 375）、后台（桌面 1440）</h1>
 <p>生成时间：$(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M')，提交 ${GITHUB_SHA:-local}。图片为整页截图，点「打开页面」可直接操作。</p>
 $ROWS
 </body></html>

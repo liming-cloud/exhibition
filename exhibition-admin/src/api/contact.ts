@@ -1,5 +1,5 @@
 import request from '@/utils/request'
-import type { ApiResponse } from '@/types/common'
+import type { ApiResponse } from '@/types/model/common'
 
 // 联系信息接口类型定义
 export interface ContactInfo {

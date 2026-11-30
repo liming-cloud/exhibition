@@ -1,157 +1,147 @@
+<!-- 顾问：官网联系我们、关于我们、展会详情显示的联系人 -->
 <template>
-  <div class="consultant-container">
-    <el-card class="box-card">
-      <el-row :gutter="10" class="mb8" align="middle">
-        <el-col :span="1.5">
-          <el-button type="primary" icon="Plus" @click="handleAdd">新增</el-button>
-        </el-col>
-        <el-col :span="18">
-          <span class="tip">显示在官网「联系我们」「关于我们」和展会详情页，排序小的在前；一个都没有时官网不显示顾问区</span>
-        </el-col>
-      </el-row>
-
-      <el-table v-loading="loading" :data="consultantList" style="width: 100%" border>
-        <template #empty>暂无顾问，点「新增」添加</template>
-        <el-table-column prop="name" label="姓名" width="140" />
-        <el-table-column prop="title" label="负责区域" show-overflow-tooltip />
-        <el-table-column prop="phone" label="电话" width="160" />
-        <el-table-column prop="wechat" label="微信号" width="160" show-overflow-tooltip />
-        <el-table-column prop="sort" label="排序" width="80" align="center" />
-        <el-table-column label="操作" width="160" align="center">
-          <template #default="scope: { row: Consultant }">
-            <el-button type="primary" link icon="Edit" @click="handleUpdate(scope.row)">修改</el-button>
-            <el-button type="danger" link icon="Delete" @click="handleDelete(scope.row)">删除</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <el-dialog :title="title" v-model="open" width="520px" append-to-body>
-        <el-form ref="consultantRef" :model="form" :rules="rules" label-width="90px">
-          <el-form-item label="姓名" prop="name">
-            <el-input v-model="form.name" maxlength="50" placeholder="如：王经理" />
-          </el-form-item>
-          <el-form-item label="负责区域" prop="title">
-            <el-input v-model="form.title" maxlength="50" placeholder="如：欧洲展会顾问" />
-          </el-form-item>
-          <el-form-item label="电话" prop="phone">
-            <el-input v-model="form.phone" maxlength="30" placeholder="手机或座机" />
-          </el-form-item>
-          <el-form-item label="微信号" prop="wechat">
-            <el-input v-model="form.wechat" maxlength="50" placeholder="选填" />
-          </el-form-item>
-          <el-form-item label="排序" prop="sort">
-            <el-input-number v-model="form.sort" :min="0" :max="999" controls-position="right" />
-          </el-form-item>
-        </el-form>
-        <template #footer>
-          <div class="dialog-footer">
-            <el-button type="primary" :loading="submitting" @click="submitForm">确 定</el-button>
-            <el-button @click="open = false">取 消</el-button>
-          </div>
+  <div class="art-full-height">
+    <ElCard class="art-table-card" shadow="never">
+      <ArtTableHeader :loading="loading" layout="refresh,size,fullscreen" @refresh="load">
+        <template #left>
+          <ElButton type="primary" @click="openDialog()">
+            <ArtSvgIcon icon="ri:add-line" class="mr-1" />新增顾问
+          </ElButton>
+          <span class="list-tip">官网按排序从小到大显示</span>
         </template>
-      </el-dialog>
-    </el-card>
+      </ArtTableHeader>
+      <ArtTable :loading="loading" :data="list" empty-text="还没有顾问，点击「新增顾问」添加">
+        <ElTableColumn label="顾问" min-width="200">
+          <template #default="{ row }">
+            <div class="flex-c gap-3">
+              <ElAvatar :size="36" class="consultant-avatar">{{ row.name.charAt(0) }}</ElAvatar>
+              <div class="min-w-0">
+                <div class="row-title">{{ row.name }}</div>
+                <div class="row-sub">{{ row.title }}</div>
+              </div>
+            </div>
+          </template>
+        </ElTableColumn>
+        <ElTableColumn prop="phone" label="电话" min-width="150" />
+        <ElTableColumn label="微信" min-width="150">
+          <template #default="{ row }">{{ row.wechat || '—' }}</template>
+        </ElTableColumn>
+        <ElTableColumn prop="sort" label="排序" width="80" align="center" />
+        <ElTableColumn label="操作" width="130" fixed="right" align="center">
+          <template #default="{ row }">
+            <ArtButtonTable type="edit" @click="openDialog(row)" />
+            <ArtButtonTable type="delete" @click="handleDelete(row)" />
+          </template>
+        </ElTableColumn>
+      </ArtTable>
+    </ElCard>
+
+    <ElDialog v-model="dialogVisible" :title="form.id ? '编辑顾问' : '新增顾问'" width="520px" @closed="formRef?.clearValidate()">
+      <ElForm ref="formRef" :model="form" :rules="rules" label-width="80px">
+        <ElFormItem label="姓名" prop="name">
+          <ElInput v-model="form.name" maxlength="50" placeholder="如：王经理" />
+        </ElFormItem>
+        <ElFormItem label="负责区域" prop="title">
+          <ElAutocomplete
+            v-model="form.title"
+            :fetch-suggestions="suggestRegions"
+            maxlength="50"
+            placeholder="如：欧洲展会顾问"
+            class="w-full"
+          />
+        </ElFormItem>
+        <ElFormItem label="电话" prop="phone">
+          <ElInput v-model="form.phone" maxlength="30" placeholder="手机或座机" />
+        </ElFormItem>
+        <ElFormItem label="微信" prop="wechat">
+          <ElInput v-model="form.wechat" maxlength="50" placeholder="选填" />
+        </ElFormItem>
+        <ElFormItem label="排序" prop="sort">
+          <ElInputNumber v-model="form.sort" :min="0" :max="999" controls-position="right" />
+        </ElFormItem>
+      </ElForm>
+      <template #footer>
+        <ElButton @click="dialogVisible = false">取消</ElButton>
+        <ElButton type="primary" :loading="saving" @click="submit">保存</ElButton>
+      </template>
+    </ElDialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import {onMounted, reactive, ref} from 'vue'
-import {ElMessage, ElMessageBox, type FormInstance} from 'element-plus'
-import {addConsultant, delConsultant, listConsultant, updateConsultant} from '@/api/consultant'
-import type {Consultant} from '@/types/consultant'
+  import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
+  import { addConsultant, delConsultant, listConsultant, updateConsultant } from '@/api/consultant'
+  import { confirmDanger } from '@/utils/confirm'
+  import type { Consultant } from '@/types/model/consultant'
 
-const loading = ref(false)
-const submitting = ref(false)
-const open = ref(false)
-const title = ref('')
-const consultantList = ref<Consultant[]>([])
-const consultantRef = ref<FormInstance>()
+  defineOptions({ name: 'Consultant' })
 
-const form = reactive<Consultant>({ id: undefined, name: '', title: '', phone: '', wechat: null, sort: 0 })
+  const loading = ref(false)
+  const list = ref<Consultant[]>([])
 
-const rules = reactive({
-  name: [{ required: true, message: '姓名不能为空', trigger: 'blur' }],
-  title: [{ required: true, message: '负责区域不能为空', trigger: 'blur' }],
-  phone: [{ required: true, message: '电话不能为空', trigger: 'blur' }],
-  sort: [{ required: true, message: '排序不能为空', trigger: 'blur' }]
-})
-
-const getList = async () => {
-  loading.value = true
-  try {
-    const res = await listConsultant()
-    consultantList.value = res.data
-  } catch (error) {
-    console.error(error)
-  } finally {
-    loading.value = false
-  }
-}
-
-const reset = (row?: Consultant) => {
-  consultantRef.value?.resetFields()
-  Object.assign(form, { id: undefined, name: '', title: '', phone: '', wechat: null, sort: 0 }, row)
-}
-
-const handleAdd = () => {
-  // 新顾问默认排在最后
-  reset({ sort: Math.min(999, Math.max(0, ...consultantList.value.map(c => c.sort)) + 1) } as Consultant)
-  title.value = '添加顾问'
-  open.value = true
-}
-
-const handleUpdate = (row: Consultant) => {
-  reset(row)
-  title.value = '修改顾问'
-  open.value = true
-}
-
-const submitForm = () => {
-  consultantRef.value?.validate(async valid => {
-    if (!valid) return
-    submitting.value = true
+  const load = async () => {
+    loading.value = true
     try {
-      const { id, name, title, phone, wechat, sort } = form
-      const data = { name, title, phone, wechat: wechat?.trim() || null, sort }
-      await (id ? updateConsultant(id, data) : addConsultant(data))
-      ElMessage.success('保存成功')
-      open.value = false
-      getList()
-    } catch (error) {
-      console.error(error)
+      list.value = (await listConsultant()).data
     } finally {
-      submitting.value = false
+      loading.value = false
     }
-  })
-}
-
-const handleDelete = async (row: Consultant) => {
-  try {
-    await ElMessageBox.confirm(`确认删除顾问「${row.name}」？删除后官网不再显示。`, '提示', { type: 'warning' })
-    await delConsultant(row.id!)
-    ElMessage.success('删除成功')
-    getList()
-  } catch (error) {
-    console.error(error)
   }
-}
+  onMounted(load)
 
-onMounted(getList)
+  // 负责区域：给出常用写法，也可自己填
+  const regions = ['欧洲', '中东/非洲', '亚太', '美洲', '东南亚', '俄罗斯/中亚'].map((r) => `${r}展会顾问`)
+  const suggestRegions = (query: string, cb: (items: { value: string }[]) => void) =>
+    cb(regions.filter((r) => !query || r.includes(query)).map((value) => ({ value })))
+
+  const dialogVisible = ref(false)
+  const saving = ref(false)
+  const formRef = ref<FormInstance>()
+  const emptyForm = (): Consultant => ({ name: '', title: '', phone: '', wechat: '', sort: 0 })
+  const form = reactive<Consultant>(emptyForm())
+
+  const rules: FormRules = {
+    name: [{ required: true, message: '请输入姓名', trigger: 'blur' }],
+    title: [{ required: true, message: '请输入负责区域', trigger: 'blur' }],
+    phone: [{ required: true, message: '请输入电话', trigger: 'blur' }]
+  }
+
+  const openDialog = (row?: Consultant) => {
+    Object.assign(form, emptyForm(), { id: undefined }, row ?? { sort: list.value.length + 1 })
+    dialogVisible.value = true
+  }
+
+  const submit = async () => {
+    if (!(await formRef.value?.validate().catch(() => false))) return
+    saving.value = true
+    try {
+      const body = {
+        name: form.name.trim(),
+        title: form.title.trim(),
+        phone: form.phone.trim(),
+        wechat: form.wechat?.trim() || null,
+        sort: form.sort
+      }
+      await (form.id ? updateConsultant(form.id, body) : addConsultant(body))
+      ElMessage.success('保存成功')
+      dialogVisible.value = false
+      load()
+    } finally {
+      saving.value = false
+    }
+  }
+
+  const handleDelete = async (row: Consultant) => {
+    if (!(await confirmDanger(`确定删除顾问「${row.name}」吗？官网将不再显示其联系方式。`, '删除顾问'))) return
+    await delConsultant(row.id!)
+    ElMessage.success('已删除')
+    load()
+  }
 </script>
 
 <style scoped>
-.consultant-container {
-  padding: 20px;
-  background: white;
-  border-radius: 4px;
-}
-
-.mb8 {
-  margin-bottom: 8px;
-}
-
-.tip {
-  color: var(--el-text-color-secondary);
-  font-size: 12px;
-}
+  .consultant-avatar {
+    color: #fff;
+    background: #2b2f8f;
+  }
 </style>

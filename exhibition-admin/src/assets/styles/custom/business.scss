@@ -1,0 +1,67 @@
+// 本项目的品牌与页面公共样式
+
+// 主色取 Logo 橙 #ee8744；实心主按钮和官网一致用 #c74e00（白字对比度够），悬停 #a34000
+.el-button--primary:not(.is-link, .is-text, .is-plain) {
+  --el-button-bg-color: #c74e00;
+  --el-button-border-color: #c74e00;
+  --el-button-hover-bg-color: #a34000;
+  --el-button-hover-border-color: #a34000;
+  --el-button-active-bg-color: #7c3303;
+  --el-button-active-border-color: #7c3303;
+  --el-button-disabled-bg-color: #f5b78e;
+  --el-button-disabled-border-color: #f5b78e;
+}
+
+// 列表：表头右侧的说明文字
+.list-tip {
+  margin-left: 12px;
+  font-size: 12px;
+  color: var(--art-gray-500);
+}
+
+// 列表：封面缩略图
+.thumb {
+  flex-shrink: 0;
+  width: 64px;
+  height: 40px;
+  border-radius: 6px;
+}
+
+.thumb-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--art-gray-500);
+  background: var(--art-gray-200);
+}
+
+// 列表：标题（可点进编辑页）与副标题，长文本一行截断
+.row-title {
+  display: block;
+  overflow: hidden;
+  font-weight: 500;
+  color: var(--art-gray-900);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &:hover {
+    color: var(--el-color-primary);
+  }
+}
+
+.row-sub {
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--art-gray-500);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// 表单：字段下方的说明
+.form-tip {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--art-gray-500);
+}

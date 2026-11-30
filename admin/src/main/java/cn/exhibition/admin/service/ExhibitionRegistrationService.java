@@ -1,6 +1,7 @@
 package cn.exhibition.admin.service;
 
 import cn.exhibition.admin.database.PageQuery;
+import cn.exhibition.admin.domain.bo.RegistrationBo;
 import cn.exhibition.admin.domain.dto.RegistrationDto;
 import cn.exhibition.admin.domain.entity.ExhibitionRegistrationPo;
 import cn.exhibition.admin.domain.enums.ContactProgress;
@@ -17,9 +18,9 @@ public interface ExhibitionRegistrationService {
     void save(RegistrationDto dto);
 
     /**
-     * 分页查询报名列表（包含展会信息）
+     * 分页查询报名列表（包含展会信息），按条件筛选，新报名在前
      */
-    IPage<ExhibitionRegistrationPo> pageWithExhibitionInfo(PageQuery pageQuery);
+    IPage<ExhibitionRegistrationPo> pageWithExhibitionInfo(PageQuery pageQuery, RegistrationBo query);
 
     /**
      * 更新联系进度

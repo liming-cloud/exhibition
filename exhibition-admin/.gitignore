@@ -1,0 +1,8 @@
+node_modules
+.DS_Store
+dist
+dist-ssr
+*.local
+
+# 自动生成、但要提交：vue-tsc 在 vite 生成它们之前运行
+.auto-import.json

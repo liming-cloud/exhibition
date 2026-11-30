@@ -1,56 +1,25 @@
-# 展会管理系统
+# 管理后台（exhibition-admin）
 
-基于 Vue 3 + TypeScript + Vite + Element Plus 开发的展会管理系统。
+Vue 3 + TypeScript + Vite + Element Plus。底座为 [art-design-pro](https://github.com/Daymychen/art-design-pro)
+v3.0.2（MIT，commit `d224dd4504e23cdf230b242a7f78eb089efdbee5`），已删去示例页面和用不到的依赖，只保留中文，
+复制进仓库后自行维护，不跟随模板升级。
 
-## 功能特性
-
-- 轮播图管理：支持图片上传、排序和状态管理
-- 市场资讯管理：支持图文内容发布、编辑和状态管理
-- 补贴信息管理：支持补贴信息发布、时间管理和状态控制
-- 展会管理：支持展会信息管理、文档上传和状态跟踪
-
-## 开发环境
-
-- Node.js >= 16
-- pnpm >= 8
-
-## 项目设置
+## 命令（Node 22 + pnpm 9）
 
 ```bash
-# 安装依赖
 pnpm install
-
-# 启动开发服务器
-pnpm dev
-
-# 构建生产版本
-pnpm build
+pnpm dev          # http://localhost:3000/admin/ ，/api 代理到 http://127.0.0.1:8080（去掉 /api 前缀，与线上 nginx 一致）
+pnpm build        # 正式构建，输出 dist/，部署在 /admin/
+pnpm build:mock   # 原型构建：mock 数据、任意密码登录，部署在 GitHub Pages 的 /exhibition/admin/
+pnpm icons        # 新增或更换图标后，重新生成离线图标 src/assets/icons/offline.json
 ```
 
-## 项目结构
+`pnpm dev --mode mock` 可在本机直接看原型。
 
-```
-src/
-├── assets/        # 静态资源
-├── components/    # 公共组件
-├── layout/        # 布局组件
-├── router/        # 路由配置
-├── stores/        # 状态管理
-└── views/         # 页面组件
-    ├── carousel/  # 轮播图管理
-    ├── news/      # 市场资讯管理
-    ├── policy/    # 补贴信息管理
-    └── exhibition/# 展会管理
-```
+## 目录约定
 
-## 开发规范
-
-- 使用 TypeScript 编写代码
-- 使用 Element Plus 组件库
-- 遵循 Vue 3 组合式 API 风格
-- 使用 ESLint 进行代码检查
-
-## 默认账号
-
-- 用户名：admin
-- 密码：123456
+- `src/router/modules/index.ts`：菜单与页面；编辑页 `isHide`，用 `activePath` 高亮所属列表
+- `src/views/*`：页面。展会、资讯、补贴、案例用独立编辑页；轮播图、顾问用弹窗；报名用列表 + 详情抽屉
+- `src/api/*`、`src/types/model/*`：接口与类型，请求工具 `src/utils/request.ts`（带令牌，401 回登录页）
+- `src/components/business/*`：业务组件（编辑页框架、图片上传、国家选择、改密弹窗等）
+- `src/mock/index.ts`：原型模式的接口模拟，数据与官网原型共用 `exhibition-webside/mock/data.ts`

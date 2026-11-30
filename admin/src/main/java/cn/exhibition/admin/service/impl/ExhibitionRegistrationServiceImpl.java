@@ -1,6 +1,7 @@
 package cn.exhibition.admin.service.impl;
 
 import cn.exhibition.admin.database.PageQuery;
+import cn.exhibition.admin.domain.bo.RegistrationBo;
 import cn.exhibition.admin.domain.dto.RegistrationDto;
 import cn.exhibition.admin.domain.entity.ExhibitionDetailPo;
 import cn.exhibition.admin.domain.entity.ExhibitionRegistrationPo;
@@ -11,6 +12,7 @@ import cn.exhibition.admin.mapper.ExhibitionDetailMapper;
 import cn.exhibition.admin.mapper.ExhibitionRegistrationMapper;
 import cn.exhibition.admin.service.ExhibitionRegistrationService;
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import lombok.RequiredArgsConstructor;
@@ -45,8 +47,11 @@ public class ExhibitionRegistrationServiceImpl implements ExhibitionRegistration
     }
 
     @Override
-    public IPage<ExhibitionRegistrationPo> pageWithExhibitionInfo(PageQuery pageQuery) {
+    public IPage<ExhibitionRegistrationPo> pageWithExhibitionInfo(PageQuery pageQuery, RegistrationBo query) {
         LambdaQueryWrapper<ExhibitionRegistrationPo> queryWrapper = new LambdaQueryWrapper<ExhibitionRegistrationPo>()
+                .like(StrUtil.isNotBlank(query.getExhibitionName()), ExhibitionRegistrationPo::getExhibitionName, StrUtil.trim(query.getExhibitionName()))
+                .like(StrUtil.isNotBlank(query.getContactName()), ExhibitionRegistrationPo::getContactName, StrUtil.trim(query.getContactName()))
+                .eq(query.getContactProgress() != null, ExhibitionRegistrationPo::getContactProgress, query.getContactProgress())
                 .orderByDesc(ExhibitionRegistrationPo::getCreateTime);
         return registrationMapper.selectPage(pageQuery.build(), queryWrapper);
     }
