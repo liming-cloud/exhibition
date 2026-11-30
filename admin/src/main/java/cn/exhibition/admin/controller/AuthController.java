@@ -2,6 +2,7 @@ package cn.exhibition.admin.controller;
 
 import cn.exhibition.admin.auth.PublicApi;
 import cn.exhibition.admin.domain.R;
+import cn.exhibition.admin.domain.dto.ChangePasswordDto;
 import cn.exhibition.admin.domain.dto.LoginDto;
 import cn.exhibition.admin.domain.vo.LoginVo;
 import cn.exhibition.admin.service.AuthService;
@@ -9,6 +10,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -27,6 +29,15 @@ public class AuthController {
     @PostMapping("/login")
     public R<LoginVo> login(@Valid @RequestBody LoginDto dto, HttpServletRequest request) {
         return R.ok(authService.login(dto, clientIp(request)));
+    }
+
+    /**
+     * 修改密码（需要登录），成功后包括当前设备在内都要重新登录
+     */
+    @PutMapping("/password")
+    public R<Void> changePassword(@Valid @RequestBody ChangePasswordDto dto, HttpServletRequest request) {
+        authService.changePassword(dto, clientIp(request));
+        return R.ok();
     }
 
     /**
