@@ -57,3 +57,9 @@ server:
       worker: 256
 
 upload: /Users/sunliming/work/text
+
+# 后台管理员账号与令牌密钥，来自服务器 .env，生成方法见 deploy/README.md
+auth:
+  username: ${ADMIN_USERNAME:}
+  password-hash: ${ADMIN_PASSWORD_HASH:}
+  secret: ${AUTH_SECRET:}

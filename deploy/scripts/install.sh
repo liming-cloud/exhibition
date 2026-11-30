@@ -22,11 +22,17 @@ rm -rf "$EXH_HOME/releases/$NAME"
 tar -xzf "$SRC" -C "$EXH_HOME/releases"
 
 if [ ! -f "$EXH_HOME/.env" ]; then
-  log "首次安装，生成 $EXH_HOME/.env（随机数据库密码）"
-  sed "s/^DB_PASSWORD=.*/DB_PASSWORD=$(openssl rand -hex 16)/" \
+  log "首次安装，生成 $EXH_HOME/.env（随机数据库密码与令牌密钥）"
+  sed -e "s/^DB_PASSWORD=.*/DB_PASSWORD=$(openssl rand -hex 16)/" \
+    -e "s/^AUTH_SECRET=.*/AUTH_SECRET=$(openssl rand -hex 32)/" \
     "$EXH_HOME/releases/$NAME/.env.example" > "$EXH_HOME/.env"
   chmod 600 "$EXH_HOME/.env"
 fi
+# 缺少后台账号配置时 compose 会拒绝启动，在切换版本前先检查
+for key in ADMIN_USERNAME ADMIN_PASSWORD_HASH AUTH_SECRET; do
+  grep -q "^${key}=." "$EXH_HOME/.env" ||
+    die "$EXH_HOME/.env 缺少 ${key}（后台账号配置，生成方法见 README「后台账号」），补上后重新运行"
+done
 
 PREV=$(readlink "$EXH_HOME/current" 2>/dev/null || true)
 ln -sfn "releases/$NAME" "$EXH_HOME/current"

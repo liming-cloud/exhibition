@@ -1,5 +1,6 @@
 package cn.exhibition.admin.controller;
 
+import cn.exhibition.admin.auth.PublicApi;
 import cn.exhibition.admin.database.PageQuery;
 import cn.exhibition.admin.database.TableDataInfo;
 import cn.exhibition.admin.domain.R;
@@ -41,10 +42,14 @@ public class InformationController {
         return R.ok();
     }
 
+    @PublicApi
+
     @GetMapping("/detail/{id}")
     public R<InformationPo> detail(@PathVariable Integer id) {
         return R.ok(informationService.findById(id));
     }
+
+    @PublicApi
 
     @GetMapping("/page")
     public TableDataInfo<ArticleListVo> page(PageQuery pageQuery,String title) {

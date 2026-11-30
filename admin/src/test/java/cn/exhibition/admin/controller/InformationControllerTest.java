@@ -1,5 +1,6 @@
 package cn.exhibition.admin.controller;
 
+import cn.exhibition.admin.auth.LoggedIn;
 import cn.exhibition.admin.domain.entity.InformationPo;
 import cn.exhibition.admin.mapper.InformationMapper;
 import cn.exhibition.admin.service.impl.InformationServiceImpl;
@@ -25,7 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(InformationController.class)
-@Import(InformationServiceImpl.class)
+@Import({InformationServiceImpl.class, LoggedIn.class})
 class InformationControllerTest {
 
     private static final String BODY = "{\"title\":\"市场简讯\",\"content\":\"<p>内容</p>\",\"coverUrl\":\"2026/11/n.png\"}";

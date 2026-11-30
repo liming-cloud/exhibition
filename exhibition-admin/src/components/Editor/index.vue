@@ -24,6 +24,7 @@ import {Editor, Toolbar} from '@wangeditor/editor-for-vue'
 import '@wangeditor/editor/dist/css/style.css'
 import {ElMessage} from 'element-plus'
 import {getImageUrl} from '@/utils/request'
+import {authHeaders} from '@/utils/auth'
 import {prepareImage} from '@/utils/image'
 import {cleanRichHtml} from '@/utils/richText'
 
@@ -64,7 +65,7 @@ const editorConfig = {
         try {
           const body = new FormData()
           body.append('file', image)
-          const res = await (await fetch('/api/file/upload', {method: 'POST', body})).json()
+          const res = await (await fetch('/api/file/upload', {method: 'POST', body, headers: authHeaders()})).json()
           if (res.code !== 200) throw new Error(res.msg)
           insertFn(getImageUrl(res.data), '', '')
         } catch (err) {

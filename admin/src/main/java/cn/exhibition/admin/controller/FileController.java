@@ -1,5 +1,6 @@
 package cn.exhibition.admin.controller;
 
+import cn.exhibition.admin.auth.PublicApi;
 import cn.exhibition.admin.domain.R;
 import cn.exhibition.admin.service.FileService;
 import jakarta.servlet.http.HttpServletResponse;
@@ -34,6 +35,8 @@ public class FileController {
     public R<String> upload(@RequestPart("file") MultipartFile file) {
         return R.ok("操作成功",fileService.uploadFile(file));
     }
+
+    @PublicApi
 
     @GetMapping("/preview")
     public void preview(@RequestParam String path, HttpServletResponse response) throws IOException {

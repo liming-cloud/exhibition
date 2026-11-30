@@ -1,5 +1,6 @@
 package cn.exhibition.admin.controller;
 
+import cn.exhibition.admin.auth.LoggedIn;
 import cn.exhibition.admin.domain.entity.CarouselPo;
 import cn.exhibition.admin.mapper.CarouselMapper;
 import cn.exhibition.admin.service.impl.CarouselServiceImpl;
@@ -26,7 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(CarouselController.class)
-@Import(CarouselServiceImpl.class)
+@Import({CarouselServiceImpl.class, LoggedIn.class})
 class CarouselControllerTest {
 
     private static final String BODY = """

@@ -1,5 +1,6 @@
 package cn.exhibition.admin.controller;
 
+import cn.exhibition.admin.auth.PublicApi;
 import cn.exhibition.admin.domain.R;
 import cn.exhibition.admin.domain.dto.ContactInfoDto;
 import cn.exhibition.admin.domain.entity.ContactInfoPo;
@@ -21,6 +22,7 @@ public class ContactInfoController {
     /**
      * 获取联系信息
      */
+    @PublicApi
     @GetMapping("/info")
     public R<ContactInfoPo> getContactInfo() {
         return R.ok(contactInfoService.getContactInfo());

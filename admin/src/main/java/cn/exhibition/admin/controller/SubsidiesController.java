@@ -1,5 +1,6 @@
 package cn.exhibition.admin.controller;
 
+import cn.exhibition.admin.auth.PublicApi;
 import cn.exhibition.admin.database.PageQuery;
 import cn.exhibition.admin.database.TableDataInfo;
 import cn.exhibition.admin.domain.R;
@@ -41,11 +42,15 @@ public class SubsidiesController {
         return R.ok();
     }
 
+    @PublicApi
+
     @GetMapping("/detail/{id}")
     public R<SubsidiesPo> detail(@PathVariable Integer id) {
         SubsidiesPo subsidiesPo = subsidiesService.findById(id);
         return R.ok(subsidiesPo);
     }
+
+    @PublicApi
 
     @GetMapping("/page")
     public TableDataInfo<SubsidiesListVo> page(PageQuery pageQuery,String title) {

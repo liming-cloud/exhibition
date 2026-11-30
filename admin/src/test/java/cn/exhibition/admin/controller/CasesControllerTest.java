@@ -1,5 +1,6 @@
 package cn.exhibition.admin.controller;
 
+import cn.exhibition.admin.auth.LoggedIn;
 import cn.exhibition.admin.domain.entity.CasesPo;
 import cn.exhibition.admin.mapper.CasesMapper;
 import cn.exhibition.admin.service.impl.CasesServiceImpl;
@@ -25,7 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(CasesController.class)
-@Import(CasesServiceImpl.class)
+@Import({CasesServiceImpl.class, LoggedIn.class})
 class CasesControllerTest {
 
     private static final String BODY = "{\"title\":\"出团案例\",\"content\":\"<p>内容</p>\",\"coverUrl\":\"2026/11/c.png\",\"id\":99}";

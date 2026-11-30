@@ -1,5 +1,6 @@
 package cn.exhibition.admin.controller;
 
+import cn.exhibition.admin.auth.PublicApi;
 import cn.exhibition.admin.database.PageQuery;
 import cn.exhibition.admin.database.TableDataInfo;
 import cn.exhibition.admin.domain.R;
@@ -41,10 +42,14 @@ public class CarouselController {
         return R.ok();
     }
 
+    @PublicApi
+
     @GetMapping("/detail/{id}")
     public R<CarouselPo> detail(@PathVariable Integer id) {
         return R.ok(carouselService.findById(id));
     }
+
+    @PublicApi
 
     @GetMapping("/page")
     public TableDataInfo<CarouselPo> pageList(PageQuery pageQuery, String title,Integer status) {

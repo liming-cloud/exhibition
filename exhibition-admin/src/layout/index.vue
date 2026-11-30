@@ -3,6 +3,7 @@ import {ref} from 'vue'
 import {useRouter} from 'vue-router'
 import {ElMessageBox} from 'element-plus'
 import {ArrowDown, Expand, Fold, SwitchButton} from '@element-plus/icons-vue'
+import {clearToken} from '@/utils/auth'
 
 const router = useRouter()
 const isCollapse = ref(false)
@@ -13,7 +14,7 @@ const handleLogout = () => {
     cancelButtonText: '取消',
     type: 'warning'
   }).then(() => {
-    localStorage.removeItem('token')
+    clearToken()
     router.push('/login')
   })
 }

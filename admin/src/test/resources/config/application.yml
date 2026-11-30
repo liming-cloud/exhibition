@@ -1,0 +1,5 @@
+# 测试用的后台账号配置（classpath:/config/ 会叠加在主配置之上），测试密码为 test-password
+auth:
+  username: admin
+  password-hash: $2a$10$l2oHmd70cmMDEyQUWblPS.tsa3Jn7NZKSaOaVaP.GqMF1chyQWcFa
+  secret: test-secret-0123456789abcdefghijklmnop

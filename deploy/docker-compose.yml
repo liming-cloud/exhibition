@@ -32,6 +32,9 @@ services:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/exhibition?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
       SPRING_DATASOURCE_USERNAME: root
       DB_PASSWORD: ${DB_PASSWORD}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:?请在 .env 中设置 ADMIN_USERNAME}
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:?请在 .env 中设置 ADMIN_PASSWORD_HASH，生成方法见 README「后台账号」}
+      AUTH_SECRET: ${AUTH_SECRET:?请在 .env 中设置 AUTH_SECRET，生成方法见 README「后台账号」}
       # 数据库中已存的文件路径是绝对路径（沿用旧服务器目录），容器内保持同一路径
       UPLOAD: /Users/sunliming/work/text
       TZ: Asia/Shanghai
