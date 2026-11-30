@@ -48,7 +48,7 @@ scripts/restore.sh exhibition.sql uploads.tgz    # 导入数据库导出文件�
 | 配置 | 说明 |
 |---|---|
 | `ADMIN_USERNAME` | 用户名，默认 `admin` |
-| `ADMIN_PASSWORD_HASH` | 密码的 BCrypt 哈希；哈希里有 `$`，**必须用单引号**：`ADMIN_PASSWORD_HASH='$2y$10$...'` |
+| `ADMIN_PASSWORD_HASH` | **初始密码**的 BCrypt 哈希；哈希里有 `$`，**必须用单引号**：`ADMIN_PASSWORD_HASH='$2y$10$...'` |
 | `AUTH_SECRET` | 登录令牌的签名密钥，至少 32 个字符；首次安装自动生成，手动生成用 `openssl rand -hex 32` |
 
 生成密码哈希（交互输入密码，不留在命令历史；macOS 自带 `htpasswd`，服务器用 docker 运行）：
@@ -58,9 +58,21 @@ htpasswd -nBC 10 admin | cut -d: -f2                                        # �
 docker run --rm -it httpd:2.4-alpine htpasswd -nBC 10 admin | cut -d: -f2   # 服务器
 ```
 
-- 改密码 / 改用户名：改 `.env` 后执行 `dc up -d admin-api` 重启后端。
-- 登录令牌 12 小时有效；更换 `AUTH_SECRET` 或用户名会让所有已登录的人重新登录。
-- 同一 IP 连续登录失败 5 次锁定 15 分钟；重启后端可立即解锁。
+密码存在数据库 `admin_account` 表（迁移 003）。后端启动时，表里没有 `ADMIN_USERNAME` 对应的记录，就用 `.env` 的 `ADMIN_PASSWORD_HASH` 写入一条，之后以表里的密码为准：
+
+- 改密码：后台右上角用户菜单 →「修改密码」。改完所有设备（包括当前这台）都要用新密码重新登录。已有记录后再改 `.env` 的 `ADMIN_PASSWORD_HASH` 不会生效。
+- 忘记密码：删除账号记录并重启后端，密码恢复为 `.env` 的初始密码（`.env` 里的哈希对应的密码也忘了，就先按上面的方法生成新哈希写进 `.env`）：
+
+  ```bash
+  source scripts/common.sh
+  dc exec -T mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" exhibition -e "DELETE FROM admin_account"'
+  dc up -d --force-recreate admin-api
+  ```
+
+  重置后令牌版本号从 0 重新开始，怀疑有人拿到过旧令牌时，同时更换 `AUTH_SECRET`。
+- 改用户名：改 `.env` 的 `ADMIN_USERNAME` 后执行 `dc up -d admin-api` 重启后端，新用户名使用 `.env` 的初始密码。
+- 登录令牌 12 小时有效；改密码、更换 `AUTH_SECRET` 或用户名会让所有已登录的人重新登录。
+- 同一 IP 连续登录失败 5 次锁定 15 分钟（后台改密码时输错旧密码也计入）；重启后端可立即解锁。
 
 日常命令（`source scripts/common.sh` 后可用 `dc`，等同于对当前版本执行 docker compose）：
 
@@ -85,6 +97,7 @@ dc exec mysql sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --databases exhib
    - 旧库结构比新版本旧，导入后按 `sql/README.md` 依次执行迁移（Release 包里带 `sql/`），例如：
      `dc exec -T mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" exhibition' < sql/migrations/001-dates-and-create-time.sql`
      `dc exec -T mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" exhibition' < sql/migrations/002-featured-and-consultant.sql`
+     `dc exec -T mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" exhibition' < sql/migrations/003-admin-account.sql`（执行前后台登录会报错，执行后即可登录）
 6. **验证**：访问 https://topexpo.com.cn/ 和 /admin/，检查展会、案例、图片。
    - 有问题就回滚：先 `dc down`，再执行 `scripts/cleanup-legacy.sh rollback`。
 7. **清理**（不可逆）：`scripts/cleanup-legacy.sh purge`。会检查新环境已在运行且有数据，然后要求输入 `PURGE` 确认，删除旧文件并卸载 nginx、mysql-community、java-17、nodejs、pm2/pnpm。保留 acme.sh 证书续期和备份目录。
