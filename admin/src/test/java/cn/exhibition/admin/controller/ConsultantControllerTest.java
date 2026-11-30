@@ -1,5 +1,6 @@
 package cn.exhibition.admin.controller;
 
+import cn.exhibition.admin.auth.LoggedIn;
 import cn.exhibition.admin.domain.entity.ConsultantPo;
 import cn.exhibition.admin.mapper.ConsultantMapper;
 import cn.exhibition.admin.service.impl.ConsultantServiceImpl;
@@ -28,7 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(ConsultantController.class)
-@Import(ConsultantServiceImpl.class)
+@Import({ConsultantServiceImpl.class, LoggedIn.class})
 class ConsultantControllerTest {
 
     private static final String BODY = """

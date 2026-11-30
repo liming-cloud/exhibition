@@ -1,5 +1,6 @@
 package cn.exhibition.admin.controller;
 
+import cn.exhibition.admin.auth.PublicApi;
 import cn.exhibition.admin.database.PageQuery;
 import cn.exhibition.admin.database.TableDataInfo;
 import cn.exhibition.admin.domain.R;
@@ -48,6 +49,8 @@ public class ExhibitionController {
         return R.ok();
     }
 
+    @PublicApi
+
     @GetMapping("/detail/{id}")
     public R<ExhibitionDetailPo> detail(@PathVariable Integer id) {
         return R.ok(exhibitionService.findById(id));
@@ -56,6 +59,7 @@ public class ExhibitionController {
     /**
      * 列表不含正文。筛选参数见 {@link ExhibitionBo}
      */
+    @PublicApi
     @GetMapping("/page")
     public TableDataInfo<ExhibitionListVo> pageList(PageQuery pageQuery, ExhibitionBo query) {
         IPage<ExhibitionListVo> page = exhibitionService.page(pageQuery, query);
@@ -65,10 +69,13 @@ public class ExhibitionController {
     /**
      * 未结束的主推展会，按 sort 排序
      */
+    @PublicApi
     @GetMapping("/featured")
     public R<List<ExhibitionListVo>> featured() {
         return R.ok(exhibitionService.featured());
     }
+
+    @PublicApi
 
     @GetMapping("/area")
     public R<List<GlobalAreaPo>> findGlobalArea() {
@@ -78,6 +85,7 @@ public class ExhibitionController {
     /**
      * 有展会的国家及展会数量
      */
+    @PublicApi
     @GetMapping("/countries")
     public R<List<CountryStatVo>> countries() {
         return R.ok(exhibitionService.countryStats());
@@ -86,6 +94,7 @@ public class ExhibitionController {
     /**
      * 有展会的年份
      */
+    @PublicApi
     @GetMapping("/years")
     public R<List<Integer>> years() {
         return R.ok(exhibitionService.years());

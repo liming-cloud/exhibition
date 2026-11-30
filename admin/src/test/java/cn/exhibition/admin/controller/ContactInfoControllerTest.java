@@ -1,5 +1,6 @@
 package cn.exhibition.admin.controller;
 
+import cn.exhibition.admin.auth.LoggedIn;
 import cn.exhibition.admin.domain.entity.ContactInfoPo;
 import cn.exhibition.admin.mapper.ContactInfoMapper;
 import cn.exhibition.admin.service.impl.ContactInfoServiceImpl;
@@ -25,7 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(ContactInfoController.class)
-@Import(ContactInfoServiceImpl.class)
+@Import({ContactInfoServiceImpl.class, LoggedIn.class})
 class ContactInfoControllerTest {
 
     private static final String BODY = """

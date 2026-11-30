@@ -1,5 +1,6 @@
 import type {RouteRecordRaw} from 'vue-router'
 import {createRouter, createWebHistory} from 'vue-router'
+import {getToken} from '@/utils/auth'
 
 const routes: RouteRecordRaw[] = [
   {
@@ -85,7 +86,7 @@ router.beforeEach((to, _from, next) => {
   // 设置页面标题
   document.title = `${to.meta.title || '展会管理系统'}`
 
-  const token = localStorage.getItem('token')
+  const token = getToken()
   const requiresAuth = to.matched.some(record => record.meta.requiresAuth)
 
   if (requiresAuth && !token) {

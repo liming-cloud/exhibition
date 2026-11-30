@@ -3,6 +3,8 @@ import {reactive, ref} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import {ElMessage} from 'element-plus'
 import type {LoginForm} from '@/types'
+import {login} from '@/api/auth'
+import {setToken} from '@/utils/auth'
 
 const router = useRouter()
 const route = useRoute()
@@ -14,23 +16,25 @@ const loginForm = reactive<LoginForm>({
 
 const loading = ref(false)
 
-const handleLogin = () => {
+const handleLogin = async () => {
   if (!loginForm.username || !loginForm.password) {
     ElMessage.error('请输入用户名和密码')
     return
   }
   
   loading.value = true
-  // 模拟登录，这里使用前端写死的账号密码
-  if (loginForm.username === 'admin' && loginForm.password === import.meta.env.VITE_ADMIN_PASSWORD) {
-    localStorage.setItem('token', 'mock-token')
+  try {
+    // 账号错误、失败次数过多等原因由请求工具统一提示
+    const res = await login(loginForm)
+    setToken(res.data.token, res.data.expiresAt)
     ElMessage.success('登录成功')
     const redirect = route.query.redirect as string
     router.push(redirect || '/admin')
-  } else {
-    ElMessage.error('用户名或密码错误')
+  } catch {
+    // 已提示
+  } finally {
+    loading.value = false
   }
-  loading.value = false
 }
 </script>
 

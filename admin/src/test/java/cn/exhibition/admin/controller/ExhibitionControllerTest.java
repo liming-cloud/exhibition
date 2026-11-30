@@ -1,5 +1,6 @@
 package cn.exhibition.admin.controller;
 
+import cn.exhibition.admin.auth.LoggedIn;
 import cn.exhibition.admin.domain.bo.ExhibitionBo;
 import cn.exhibition.admin.domain.entity.ExhibitionDetailPo;
 import cn.exhibition.admin.domain.entity.GlobalAreaPo;
@@ -37,7 +38,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(ExhibitionController.class)
-@Import(ExhibitionDetailServiceImpl.class)
+@Import({ExhibitionDetailServiceImpl.class, LoggedIn.class})
 class ExhibitionControllerTest {
 
     private static final String BODY = """

@@ -16,7 +16,7 @@
 
 ```
 $EXH_HOME/                 服务器 /opt/exhibition，本机建议 ~/exhibition-local
-├── .env                   密码与端口（首次安装自动生成，权限 600）
+├── .env                   密码、端口与后台账号（首次安装自动生成，权限 600）
 ├── certs/                 HTTPS 证书（仅服务器，由 acme.sh 安装和续期）
 ├── releases/exhibition-*  最近 3 个版本
 └── current -> releases/…  当前版本
@@ -40,6 +40,27 @@ scripts/install.sh <Release 包路径或下载地址>     # 安装或升级，�
 scripts/install.sh <旧版本包>                     # 回滚 = 安装旧版本
 scripts/restore.sh exhibition.sql uploads.tgz    # 导入数据库导出文件与上传文件（覆盖同名表）
 ```
+
+## 后台账号
+
+后台只有一个管理员账号，配置在 `$EXH_HOME/.env`，缺少任何一项时 install.sh 会停下并提示：
+
+| 配置 | 说明 |
+|---|---|
+| `ADMIN_USERNAME` | 用户名，默认 `admin` |
+| `ADMIN_PASSWORD_HASH` | 密码的 BCrypt 哈希；哈希里有 `$`，**必须用单引号**：`ADMIN_PASSWORD_HASH='$2y$10$...'` |
+| `AUTH_SECRET` | 登录令牌的签名密钥，至少 32 个字符；首次安装自动生成，手动生成用 `openssl rand -hex 32` |
+
+生成密码哈希（交互输入密码，不留在命令历史；macOS 自带 `htpasswd`，服务器用 docker 运行）：
+
+```bash
+htpasswd -nBC 10 admin | cut -d: -f2                                        # 本机
+docker run --rm -it httpd:2.4-alpine htpasswd -nBC 10 admin | cut -d: -f2   # 服务器
+```
+
+- 改密码 / 改用户名：改 `.env` 后执行 `dc up -d admin-api` 重启后端。
+- 登录令牌 12 小时有效；更换 `AUTH_SECRET` 或用户名会让所有已登录的人重新登录。
+- 同一 IP 连续登录失败 5 次锁定 15 分钟；重启后端可立即解锁。
 
 日常命令（`source scripts/common.sh` 后可用 `dc`，等同于对当前版本执行 docker compose）：
 

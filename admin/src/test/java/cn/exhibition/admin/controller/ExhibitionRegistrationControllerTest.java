@@ -1,5 +1,6 @@
 package cn.exhibition.admin.controller;
 
+import cn.exhibition.admin.auth.LoggedIn;
 import cn.exhibition.admin.domain.entity.ExhibitionDetailPo;
 import cn.exhibition.admin.domain.entity.ExhibitionRegistrationPo;
 import cn.exhibition.admin.domain.enums.ContactProgress;
@@ -31,7 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(ExhibitionRegistrationController.class)
-@Import(ExhibitionRegistrationServiceImpl.class)
+@Import({ExhibitionRegistrationServiceImpl.class, LoggedIn.class})
 class ExhibitionRegistrationControllerTest {
 
     private static final String BODY = """

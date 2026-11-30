@@ -1,5 +1,6 @@
 package cn.exhibition.admin.controller;
 
+import cn.exhibition.admin.auth.PublicApi;
 import cn.exhibition.admin.database.PageQuery;
 import cn.exhibition.admin.database.TableDataInfo;
 import cn.exhibition.admin.domain.R;
@@ -41,10 +42,14 @@ public class CasesController {
         return R.ok();
     }
 
+    @PublicApi
+
     @GetMapping("/detail/{id}")
     public R<CasesPo> detail(@PathVariable Integer id) {
         return R.ok(casesService.findById(id));
     }
+
+    @PublicApi
 
     @GetMapping("/page")
     public TableDataInfo<ArticleListVo> dataGrid(PageQuery pageQuery,String title) {

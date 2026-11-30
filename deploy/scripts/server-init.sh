@@ -54,8 +54,11 @@ DB_PASSWORD=$(openssl rand -hex 16)
 HTTP_PORT=80
 COMPOSE_FILE=docker-compose.yml:docker-compose.https.yml
 CERT_DIR=$CERT_DIR
+ADMIN_USERNAME=admin
+AUTH_SECRET=$(openssl rand -hex 32)
 ENV
   chmod 600 "$EXH_HOME/.env"
+  log "安装前在 $EXH_HOME/.env 补上 ADMIN_PASSWORD_HASH='<后台密码哈希>'（生成方法见 README「后台账号」）"
 fi
 docker version --format 'Docker {{.Server.Version}}'
 log "初始化完成"

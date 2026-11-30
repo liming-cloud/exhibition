@@ -1,5 +1,6 @@
 package cn.exhibition.admin.controller;
 
+import cn.exhibition.admin.auth.PublicApi;
 import cn.exhibition.admin.database.PageQuery;
 import cn.exhibition.admin.database.TableDataInfo;
 import cn.exhibition.admin.domain.R;
@@ -25,6 +26,7 @@ public class ExhibitionRegistrationController {
     /**
      * 提交报名
      */
+    @PublicApi
     @PostMapping("/submit")
     public R<Void> submitRegistration(@Valid @RequestBody RegistrationDto dto) {
         registrationService.save(dto);

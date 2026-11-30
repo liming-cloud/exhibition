@@ -81,7 +81,7 @@
           <el-form-item label="封面图" prop="coverUrl">
             <el-upload
               class="avatar-uploader"
-              :action="uploadApi"
+              :action="uploadApi" :headers="authHeaders()"
               :show-file-list="false"
               :on-success="handleUploadSuccess"
               :before-upload="beforeUpload"
@@ -114,6 +114,7 @@ import {onMounted, reactive, ref} from 'vue'
 import {ElMessage, ElMessageBox, type FormInstance} from 'element-plus'
 import {Picture, Plus} from '@element-plus/icons-vue'
 import {getImageUrl} from '@/utils/request'
+import {authHeaders} from '@/utils/auth'
 import {prepareImage} from '@/utils/image'
 import type {Information, InformationQuery} from '@/types/information'
 import {addInformation, deleteInformation, getInformation, listInformation, updateInformation} from '@/api/information'

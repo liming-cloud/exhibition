@@ -130,7 +130,7 @@
             <span class="form-tip">未结束的主推展会在官网首页和展会列表里排最前</span>
           </el-form-item>
           <el-form-item label="封面图" prop="coverUrl">
-            <el-upload class="avatar-uploader" :action="uploadApi" :show-file-list="false"
+            <el-upload class="avatar-uploader" :action="uploadApi" :headers="authHeaders()" :show-file-list="false"
               :on-success="handleUploadSuccess" :before-upload="beforeUpload">
               <img v-if="form.coverUrl" :src="getImageUrl(form.coverUrl)" class="avatar" />
               <el-icon v-else class="avatar-uploader-icon"><Plus /></el-icon>
@@ -156,6 +156,7 @@ import type {FormInstance} from 'element-plus'
 import {ElMessage, ElMessageBox} from 'element-plus'
 import {Plus} from '@element-plus/icons-vue'
 import {getImageUrl} from '@/utils/request'
+import {authHeaders} from '@/utils/auth'
 import {prepareImage} from '@/utils/image'
 import {addExhibition, delExhibition, findGlobalArea, getExhibition, listExhibition, updateExhibition} from '@/api/exhibition'
 import type {Exhibition, ExhibitionQuery, GlobalArea} from '@/types/exhibition'

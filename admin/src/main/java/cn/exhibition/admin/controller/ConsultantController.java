@@ -1,5 +1,6 @@
 package cn.exhibition.admin.controller;
 
+import cn.exhibition.admin.auth.PublicApi;
 import cn.exhibition.admin.domain.R;
 import cn.exhibition.admin.domain.dto.ConsultantDto;
 import cn.exhibition.admin.domain.entity.ConsultantPo;
@@ -23,6 +24,7 @@ public class ConsultantController {
     /**
      * 全部顾问，按 sort 排序；人数少，不分页
      */
+    @PublicApi
     @GetMapping
     public R<List<ConsultantPo>> list() {
         return R.ok(consultantService.list());

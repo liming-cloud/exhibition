@@ -86,7 +86,7 @@
           <el-form-item label="图片" prop="imageUrl">
             <el-upload
               class="avatar-uploader"
-              :action="uploadUrl"
+              :action="uploadUrl" :headers="authHeaders()"
               name="file"
               :show-file-list="false"
               :on-success="handleUploadSuccess"
@@ -134,6 +134,7 @@ import {Picture, Plus} from '@element-plus/icons-vue'
 import {addCarousel, delCarousel, getCarousel, listCarousel, updateCarousel} from '@/api/carousel'
 import type {Carousel, CarouselQuery} from '@/types/carousel'
 import {getImageUrl} from '@/utils/request'
+import {authHeaders} from '@/utils/auth'
 import {prepareImage} from '@/utils/image'
 import Pagination from '@/components/Pagination/index.vue'
 

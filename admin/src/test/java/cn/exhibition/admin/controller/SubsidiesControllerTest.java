@@ -1,5 +1,6 @@
 package cn.exhibition.admin.controller;
 
+import cn.exhibition.admin.auth.LoggedIn;
 import cn.exhibition.admin.domain.entity.SubsidiesPo;
 import cn.exhibition.admin.mapper.SubsidiesMapper;
 import cn.exhibition.admin.service.impl.SubsidiesServiceImpl;
@@ -27,7 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(SubsidiesController.class)
-@Import(SubsidiesServiceImpl.class)
+@Import({SubsidiesServiceImpl.class, LoggedIn.class})
 class SubsidiesControllerTest {
 
     private static final String BODY = """
