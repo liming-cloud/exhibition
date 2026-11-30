@@ -1,29 +1,25 @@
-import {type App as VueApp, createApp} from 'vue'
-import {createPinia} from 'pinia'
-import ElementPlus from 'element-plus'
-import 'element-plus/dist/index.css'
-import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 import App from './App.vue'
-import router from './router'
-import './assets/main.css'
-import zhCn from 'element-plus/dist/locale/zh-cn.mjs'
-import './styles/global.css'
+import { createApp } from 'vue'
+import { initStore } from './store'                 // Store
+import { initRouter } from './router'               // Router
+import language from './locales'                    // 国际化
+import '@styles/core/tailwind.css'                  // tailwind
+import '@styles/index.scss'                         // 样式
+import '@utils/ui/iconify-loader'                   // 离线图标
+import { setupGlobDirectives } from './directives'
+import { setupErrorHandle } from './utils/sys/error-handle'
 
-const app: VueApp = createApp(App)
+document.addEventListener(
+  'touchstart',
+  function () {},
+  { passive: false }
+)
 
-// 注册所有图标
-Object.entries(ElementPlusIconsVue).forEach(([key, component]) => {
-  app.component(key, component)
-})
+const app = createApp(App)
+initStore(app)
+initRouter(app)
+setupGlobDirectives(app)
+setupErrorHandle(app)
 
-const pinia = createPinia()
-
-app.use(pinia)
-app.use(router)
-app.use(ElementPlus, {
-  size: 'default',
-  zIndex: 3000,
-  locale: zhCn,
-})
-
+app.use(language)
 app.mount('#app')

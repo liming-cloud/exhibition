@@ -1,6 +1,6 @@
 import request from '@/utils/request'
-import type { Cases, CasesQuery } from '@/types/cases'
-import type { ApiResponse, TableDataInfo } from '@/types/common'
+import type { Cases, CasesQuery } from '@/types/model/cases'
+import type { ApiResponse, TableDataInfo } from '@/types/model/common'
 
 
 /** 查询案例列表 */

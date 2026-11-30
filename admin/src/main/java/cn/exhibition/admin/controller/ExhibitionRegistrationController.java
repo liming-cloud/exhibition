@@ -4,6 +4,7 @@ import cn.exhibition.admin.auth.PublicApi;
 import cn.exhibition.admin.database.PageQuery;
 import cn.exhibition.admin.database.TableDataInfo;
 import cn.exhibition.admin.domain.R;
+import cn.exhibition.admin.domain.bo.RegistrationBo;
 import cn.exhibition.admin.domain.dto.RegistrationDto;
 import cn.exhibition.admin.domain.entity.ExhibitionRegistrationPo;
 import cn.exhibition.admin.domain.enums.ContactProgress;
@@ -34,11 +35,11 @@ public class ExhibitionRegistrationController {
     }
 
     /**
-     * 分页查询报名列表
+     * 分页查询报名列表，可按展会名称、联系人、联系进度筛选
      */
     @GetMapping("/page")
-    public TableDataInfo<ExhibitionRegistrationPo> pageList(PageQuery pageQuery) {
-        IPage<ExhibitionRegistrationPo> page = registrationService.pageWithExhibitionInfo(pageQuery);
+    public TableDataInfo<ExhibitionRegistrationPo> pageList(PageQuery pageQuery, RegistrationBo query) {
+        IPage<ExhibitionRegistrationPo> page = registrationService.pageWithExhibitionInfo(pageQuery, query);
         return TableDataInfo.build(page);
     }
 

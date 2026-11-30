@@ -38,7 +38,10 @@ jobs:
           cache: pnpm
           cache-dependency-path: exhibition-admin/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build
+      - name: 正式构建
+        run: pnpm build
+      - name: 原型 mock 构建
+        run: pnpm build:mock
 
   webside:
     runs-on: ubuntu-latest

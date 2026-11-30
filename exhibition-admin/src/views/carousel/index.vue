@@ -1,337 +1,235 @@
+<!-- 首页轮播图：列表 + 弹窗编辑 -->
 <template>
-  <div class="carousel-container">
-    <el-card class="box-card">
-      <!-- 搜索区域 -->
-      <el-form :model="queryParams" ref="queryRef" :inline="true">
-        <el-form-item label="标题" prop="title">
-          <el-input v-model="queryParams.title" placeholder="请输入标题" clearable style="width: 200px" @keyup.enter="handleQuery" />
-        </el-form-item>
-        <el-form-item label="状态" prop="status">
-          <el-select v-model="queryParams.status" placeholder="轮播图状态" clearable style="width: 200px">
-            <el-option label="启用" :value="1" />
-            <el-option label="禁用" :value="0" />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
-          <el-button icon="Refresh" @click="resetQuery">重置</el-button>
-        </el-form-item>
-      </el-form>
-
-      <!-- 操作按钮区域 -->
-      <el-row :gutter="10" class="mb8">
-        <el-col :span="1.5">
-          <el-button type="primary" icon="Plus" @click="handleAdd">新增</el-button>
-        </el-col>
-      </el-row>
-
-      <!-- 表格区域 -->
-      <el-table v-loading="loading" :data="carouselList" style="width: 100%" border>
-        <el-table-column type="index" label="序号" width="50" />
-        <el-table-column prop="title" label="标题" />
-        <el-table-column prop="imageUrl" label="图片" width="100">
-          <template #default="scope">
-            <el-image 
-              :src="getImageUrl(scope.row.imageUrl)" 
-              :preview-src-list="[getImageUrl(scope.row.imageUrl)]" 
-              preview-teleported
-              fit="cover" 
-              style="width: 50px; height: 50px; cursor: pointer"
-            >
-              <template #error>
-                <div class="image-slot">
-                  <el-icon><Picture /></el-icon>
-                </div>
-              </template>
-            </el-image>
-          </template>
-        </el-table-column>
-        <el-table-column prop="detail" label="详情" show-overflow-tooltip>
-          <template #default="scope">
-            <div v-html="scope.row.detail"></div>
-          </template>
-        </el-table-column>
-        <el-table-column prop="sort" label="排序" width="80" />
-        <el-table-column prop="status" label="状态" width="80">
-          <template #default="scope">
-            <el-tag :type="scope.row.status === 1 ? 'success' : 'info'">
-              {{ scope.row.status === 1 ? '正常' : '停用' }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="180" align="center">
-          <template #default="scope">
-            <el-button type="primary" link icon="Edit" @click="handleUpdate(scope.row)">修改</el-button>
-            <el-button type="danger" link icon="Delete" @click="handleDelete(scope.row)">删除</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <div class="pagination-container">
-        <Pagination
-          v-if="total > 0"
-          :total="total"
-          :page="queryParams.pageNum"
-          :limit="queryParams.pageSize"
-          @pagination="handlePagination"
-        />
-      </div>
-
-      <!-- 添加或修改轮播图对话框 -->
-      <el-dialog :title="title" v-model="open" width="500px" append-to-body>
-        <el-form ref="carouselRef" :model="form" :rules="rules" label-width="80px">
-          <el-form-item label="标题" prop="title">
-            <el-input v-model="form.title" placeholder="请输入标题" />
-          </el-form-item>
-          <el-form-item label="图片" prop="imageUrl">
-            <el-upload
-              class="avatar-uploader"
-              :action="uploadUrl" :headers="authHeaders()"
-              name="file"
-              :show-file-list="false"
-              :on-success="handleUploadSuccess"
-              :before-upload="beforeUpload"
-            >
-              <el-image 
-                v-if="form.imageUrl" 
-                :src="getImageUrl(form.imageUrl)" 
-                :preview-src-list="[getImageUrl(form.imageUrl)]"
-                preview-teleported
-                class="avatar" 
-              />
-              <el-icon v-else class="avatar-uploader-icon"><Plus /></el-icon>
-            </el-upload>
-          </el-form-item>
-          <el-form-item label="链接" prop="link">
-            <el-input v-model="form.link" placeholder="请输入链接" />
-          </el-form-item>
-          <el-form-item label="排序" prop="sort">
-            <el-input-number v-model="form.sort" :min="0" :max="999" controls-position="right" />
-          </el-form-item>
-          <el-form-item label="状态">
-            <el-radio-group v-model="form.status">
-              <el-radio :label="1">启用</el-radio>
-              <el-radio :label="0">禁用</el-radio>
-            </el-radio-group>
-          </el-form-item>
-        </el-form>
-        <template #footer>
-          <div class="dialog-footer">
-            <el-button type="primary" @click="submitForm">确 定</el-button>
-            <el-button @click="cancel">取 消</el-button>
-          </div>
+  <div class="art-full-height">
+    <ArtSearchBar
+      v-model="searchForm"
+      :items="searchItems"
+      :show-expand="false"
+      @search="handleSearch"
+      @reset="resetSearchParams"
+    />
+    <ElCard class="art-table-card" shadow="never">
+      <ArtTableHeader :loading="loading" layout="refresh,size,fullscreen" @refresh="refreshData">
+        <template #left>
+          <ElButton type="primary" @click="openDialog()">
+            <ArtSvgIcon icon="ri:add-line" class="mr-1" />新增轮播图
+          </ElButton>
+          <span class="list-tip">官网首页按排序从小到大轮播，只显示「显示」状态的</span>
         </template>
-      </el-dialog>
-    </el-card>
+      </ArtTableHeader>
+      <ArtTable
+        :loading="loading"
+        :data="data"
+        :pagination="pagination"
+        empty-text="还没有轮播图，点击「新增轮播图」添加"
+        @pagination:size-change="handleSizeChange"
+        @pagination:current-change="handleCurrentChange"
+      >
+        <ElTableColumn label="图片" width="200">
+          <template #default="{ row }">
+            <ElImage
+              :src="getImageUrl(row.imageUrl)"
+              :preview-src-list="[getImageUrl(row.imageUrl)]"
+              preview-teleported
+              fit="cover"
+              class="banner-thumb"
+            />
+          </template>
+        </ElTableColumn>
+        <ElTableColumn label="标题 / 链接" min-width="280">
+          <template #default="{ row }">
+            <div class="row-title" :title="row.title">{{ row.title }}</div>
+            <div class="row-sub" :title="row.link">{{ row.link }}</div>
+          </template>
+        </ElTableColumn>
+        <ElTableColumn prop="sort" label="排序" width="80" align="center" />
+        <ElTableColumn label="状态" width="90" align="center">
+          <template #default="{ row }">
+            <ElTag :type="row.status === 1 ? 'success' : 'info'" effect="plain">{{ row.status === 1 ? '显示' : '隐藏' }}</ElTag>
+          </template>
+        </ElTableColumn>
+        <ElTableColumn label="操作" width="130" fixed="right" align="center">
+          <template #default="{ row }">
+            <ArtButtonTable type="edit" @click="openDialog(row)" />
+            <ArtButtonTable type="delete" @click="handleDelete(row)" />
+          </template>
+        </ElTableColumn>
+      </ArtTable>
+    </ElCard>
+
+    <ElDialog v-model="dialogVisible" :title="form.id ? '编辑轮播图' : '新增轮播图'" width="640px" @closed="formRef?.clearValidate()">
+      <ElForm ref="formRef" :model="form" :rules="rules" label-width="80px">
+        <ElFormItem label="图片" prop="imageUrl">
+          <ImageUpload v-model="form.imageUrl" :removable="false" width="400px" height="160px" tip="建议 1920×600 横图" />
+        </ElFormItem>
+        <ElFormItem label="标题" prop="title">
+          <ElInput v-model="form.title" maxlength="255" show-word-limit placeholder="显示在图片上的文字" />
+        </ElFormItem>
+        <ElFormItem label="链接" prop="link">
+          <div class="w-full">
+            <ElInput v-model="form.link" maxlength="255" placeholder="点击图片打开的页面，如 /exhibitions/1 或 https://…" />
+            <ElSelect
+              v-model="linkPick"
+              filterable
+              placeholder="或从官网页面、展会中选择"
+              class="w-full mt-2"
+              @change="(v: string) => (form.link = v)"
+            >
+              <ElOptionGroup label="官网页面">
+                <ElOption v-for="p in sitePages" :key="p.value" :label="p.label" :value="p.value" />
+              </ElOptionGroup>
+              <ElOptionGroup label="展会详情">
+                <ElOption v-for="e in exhibitions" :key="e.id" :label="e.name" :value="`/exhibitions/${e.id}`" />
+              </ElOptionGroup>
+            </ElSelect>
+          </div>
+        </ElFormItem>
+        <ElRow>
+          <ElCol :span="12">
+            <ElFormItem label="排序" prop="sort">
+              <ElInputNumber v-model="form.sort" :min="0" :max="999" controls-position="right" />
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="12">
+            <ElFormItem label="状态" prop="status">
+              <ElRadioGroup v-model="form.status">
+                <ElRadio :value="1">显示</ElRadio>
+                <ElRadio :value="0">隐藏</ElRadio>
+              </ElRadioGroup>
+            </ElFormItem>
+          </ElCol>
+        </ElRow>
+      </ElForm>
+      <template #footer>
+        <ElButton @click="dialogVisible = false">取消</ElButton>
+        <ElButton type="primary" :loading="saving" @click="submit">保存</ElButton>
+      </template>
+    </ElDialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import {onMounted, reactive, ref} from 'vue'
-import type {FormInstance, UploadProps} from 'element-plus'
-import {ElMessage, ElMessageBox} from 'element-plus'
-import {Picture, Plus} from '@element-plus/icons-vue'
-import {addCarousel, delCarousel, getCarousel, listCarousel, updateCarousel} from '@/api/carousel'
-import type {Carousel, CarouselQuery} from '@/types/carousel'
-import {getImageUrl} from '@/utils/request'
-import {authHeaders} from '@/utils/auth'
-import {prepareImage} from '@/utils/image'
-import Pagination from '@/components/Pagination/index.vue'
+  import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
+  import { useTable } from '@/hooks/core/useTable'
+  import { addCarousel, delCarousel, listCarousel, updateCarousel } from '@/api/carousel'
+  import { listExhibition } from '@/api/exhibition'
+  import { getImageUrl } from '@/utils/request'
+  import { confirmDanger } from '@/utils/confirm'
+  import type { Carousel } from '@/types/model/carousel'
+  import type { Exhibition } from '@/types/model/exhibition'
+  import ImageUpload from '@/components/business/image-upload/index.vue'
 
-const loading = ref(false)
-const total = ref(0)
-const open = ref(false)
-const title = ref('')
-const carouselList = ref<Carousel[]>([])
-const uploadUrl = '/api/file/upload'
+  defineOptions({ name: 'Carousel' })
 
-// 查询参数
-const queryParams = reactive<CarouselQuery>({
-  pageNum: 1,
-  pageSize: 10,
-  title: undefined,
-  status: undefined
-})
-
-// 表单参数
-const form = reactive<Carousel>({
-  title: '',
-  imageUrl: '',
-  link: '',
-  sort: 0,
-  status: 1
-})
-
-// 表单校验规则
-const rules = reactive({
-  title: [{ required: true, message: '标题不能为空', trigger: 'blur' }],
-  imageUrl: [{ required: true, message: '请上传图片', trigger: 'blur' }],
-  link: [{ required: true, message: '链接不能为空', trigger: 'blur' }],
-  sort: [{ required: true, message: '排序不能为空', trigger: 'blur' }]
-})
-
-const queryRef = ref<FormInstance>()
-const carouselRef = ref<FormInstance>()
-
-/** 查询轮播图列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const res = await listCarousel(queryParams)
-    carouselList.value = res.rows
-    total.value = res.total
-  } catch (error) {
-    console.error(error)
-  }
-  loading.value = false
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNum = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryRef.value?.resetFields()
-  handleQuery()
-}
-
-/** 新增按钮操作 */
-const handleAdd = () => {
-  reset()
-  open.value = true
-  title.value = '添加轮播图'
-}
-
-/** 修改按钮操作 */
-const handleUpdate = async (row: Carousel) => {
-  reset()
-  const id = row.id || 0
-  const res = await getCarousel(id)
-  Object.assign(form, res.data)
-  open.value = true
-  title.value = '修改轮播图'
-}
-
-/** 提交按钮 */
-const submitForm = async () => {
-  carouselRef.value?.validate(async (valid) => {
-    if (valid) {
-      try {
-        const { id, title, imageUrl, link, sort, status } = form
-        const data = { title, imageUrl, link, sort, status }
-        await (id ? updateCarousel(id, data) : addCarousel(data))
-        ElMessage.success('操作成功')
-        open.value = false
-        getList()
-      } catch (error) {
-        console.error(error)
+  const searchForm = ref<Record<string, any>>({ title: undefined, status: undefined })
+  const searchItems = [
+    { key: 'title', label: '标题', type: 'input', props: { placeholder: '输入标题关键词', clearable: true } },
+    {
+      key: 'status',
+      label: '状态',
+      type: 'select',
+      props: {
+        placeholder: '全部',
+        clearable: true,
+        options: [
+          { value: 1, label: '显示' },
+          { value: 0, label: '隐藏' }
+        ]
       }
     }
-  })
-}
+  ]
 
-/** 删除按钮操作 */
-const handleDelete = (row: Carousel) => {
-  const id = row.id
-  if (!id) return
-  ElMessageBox.confirm('是否确认删除该轮播图?', '警告', {
-    type: 'warning'
-  }).then(async () => {
-    await delCarousel(id)
-    ElMessage.success('删除成功')
-    getList()
-  })
-}
+  const {
+    data,
+    loading,
+    pagination,
+    searchParams,
+    getData,
+    resetSearchParams,
+    refreshData,
+    refreshCreate,
+    refreshUpdate,
+    refreshRemove,
+    handleSizeChange,
+    handleCurrentChange
+  } = useTable({ core: { apiFn: listCarousel, apiParams: { pageNum: 1, pageSize: 20 } } })
 
-/** 表单重置 */
-const reset = () => {
-  form.id = undefined
-  form.title = ''
-  form.imageUrl = ''
-  form.link = ''
-  form.sort = 0
-  form.status = 1
-  carouselRef.value?.resetFields()
-}
-
-/** 上传成功回调 */
-const handleUploadSuccess: UploadProps['onSuccess'] = (response) => {
-  if (response.code === 200) {
-    form.imageUrl = response.data
-    ElMessage.success('上传成功')
-  } else {
-    ElMessage.error(response.msg || '上传失败')
+  const handleSearch = (params: Record<string, any>) => {
+    Object.assign(searchParams, params)
+    getData()
   }
-}
 
-/** 上传前的校验与压缩 */
-const beforeUpload = (file: File) => prepareImage(file, 10)
+  // 链接可从官网页面和未结束的展会里选
+  const sitePages = [
+    { label: '首页', value: '/' },
+    { label: '展会列表', value: '/exhibitions' },
+    { label: '市场简讯', value: '/news' },
+    { label: '成功案例', value: '/cases' },
+    { label: '补贴政策', value: '/subsidies' },
+    { label: '关于我们', value: '/about' },
+    { label: '联系我们', value: '/contact' }
+  ]
+  const exhibitions = ref<Exhibition[]>([])
+  const linkPick = ref('')
 
-/** 取消按钮操作 */
-const cancel = () => {
-  open.value = false
-  reset()
-}
+  const dialogVisible = ref(false)
+  const saving = ref(false)
+  const formRef = ref<FormInstance>()
+  const emptyForm = (): Carousel => ({ title: '', imageUrl: '', link: '', sort: 0, status: 1 })
+  const form = reactive<Carousel>(emptyForm())
 
-/** 处理分页变化 */
-const handlePagination = ({ page, limit }: { page: number; limit: number }) => {
-  queryParams.pageNum = page
-  queryParams.pageSize = limit
-  getList()
-}
+  const rules: FormRules = {
+    imageUrl: [{ required: true, message: '请上传图片', trigger: 'change' }],
+    title: [{ required: true, message: '请输入标题', trigger: 'blur' }],
+    link: [{ required: true, message: '请填写或选择链接', trigger: 'change' }]
+  }
 
-onMounted(() => {
-  getList()
-})
+  const openDialog = (row?: Carousel) => {
+    Object.assign(form, emptyForm(), { id: undefined }, row ?? {})
+    linkPick.value = ''
+    dialogVisible.value = true
+    if (!exhibitions.value.length) {
+      listExhibition({ pageNum: 1, pageSize: 100, upcoming: true }).then((res) => (exhibitions.value = res.rows))
+    }
+  }
+
+  const submit = async () => {
+    if (!(await formRef.value?.validate().catch(() => false))) return
+    saving.value = true
+    try {
+      const body = {
+        title: form.title.trim(),
+        imageUrl: form.imageUrl,
+        link: form.link.trim(),
+        sort: form.sort,
+        status: form.status
+      }
+      if (form.id) {
+        await updateCarousel(form.id, body)
+        refreshUpdate()
+      } else {
+        await addCarousel(body)
+        refreshCreate()
+      }
+      ElMessage.success('保存成功')
+      dialogVisible.value = false
+    } finally {
+      saving.value = false
+    }
+  }
+
+  const handleDelete = async (row: Carousel) => {
+    if (!(await confirmDanger(`确定删除轮播图「${row.title}」吗？`, '删除轮播图'))) return
+    await delCarousel(row.id!)
+    ElMessage.success('已删除')
+    refreshRemove()
+  }
 </script>
 
 <style scoped>
-.carousel-container {
-  padding: 20px;
-  background: white;
-  border-radius: 4px;
-}
-
-.header {
-  margin-bottom: 20px;
-}
-
-.pagination-container {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.avatar-uploader {
-  width: 178px;
-  height: 178px;
-  border: 1px dashed var(--el-border-color);
-  border-radius: 6px;
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-  transition: var(--el-transition-duration-fast);
-}
-
-.avatar-uploader:hover {
-  border-color: var(--el-color-primary);
-}
-
-.avatar-uploader-icon {
-  font-size: 28px;
-  color: #8c939d;
-  width: 178px;
-  height: 178px;
-  text-align: center;
-  line-height: 178px;
-}
-
-.avatar {
-  width: 178px;
-  height: 178px;
-  display: block;
-}
-</style> 
+  .banner-thumb {
+    width: 160px;
+    height: 56px;
+    border-radius: 6px;
+  }
+</style>

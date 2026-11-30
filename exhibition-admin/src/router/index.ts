@@ -1,106 +1,29 @@
-import type {RouteRecordRaw} from 'vue-router'
-import {createRouter, createWebHistory} from 'vue-router'
-import {getToken} from '@/utils/auth'
+import type { App } from 'vue'
+import { createRouter, createWebHashHistory, createWebHistory } from 'vue-router'
+import { staticRoutes } from './routes/staticRoutes'
+import { configureNProgress } from '@/utils/router'
+import { setupBeforeEachGuard } from './guards/beforeEach'
+import { setupAfterEachGuard } from './guards/afterEach'
 
-const routes: RouteRecordRaw[] = [
-  {
-    path: '/',
-    redirect: '/login'
-  },
-  {
-    path: '/login',
-    name: 'Login',
-    component: () => import('../views/login/index.vue'),
-    meta: { title: '登录' }
-  },
-  {
-    path: '/admin',
-    name: 'Layout',
-    component: () => import('../layout/index.vue'),
-    redirect: '/admin/carousel',
-    meta: { requiresAuth: true },
-    children: [
-      {
-        path: 'carousel',
-        name: 'Carousel',
-        component: () => import('../views/carousel/index.vue'),
-        meta: { title: '轮播图管理', requiresAuth: true }
-      },
-      {
-        path: 'news',
-        name: 'News',
-        component: () => import('../views/news/index.vue'),
-        meta: { title: '市场资讯管理', requiresAuth: true }
-      },
-      {
-        path: 'policy',
-        name: 'Policy',
-        component: () => import('../views/policy/index.vue'),
-        meta: { title: '补贴信息管理', requiresAuth: true }
-      },
-      {
-        path: 'exhibition',
-        name: 'Exhibition',
-        component: () => import('../views/exhibition/index.vue'),
-        meta: { title: '展会管理', requiresAuth: true }
-      },
-      {
-        path: 'cases',
-        name: 'Cases',
-        component: () => import('../views/cases/index.vue'),
-        meta: { title: '案例管理', requiresAuth: true }
-      },
-      {
-        path: 'registration',
-        name: 'Registration',
-        component: () => import('../views/registration/index.vue'),
-        meta: { title: '报名管理', requiresAuth: true }
-      },
-      {
-        path: 'contact',
-        name: 'Contact',
-        component: () => import('../views/contact/index.vue'),
-        meta: { title: '联系信息管理', requiresAuth: true }
-      },
-      {
-        path: 'consultant',
-        name: 'Consultant',
-        component: () => import('../views/consultant/index.vue'),
-        meta: { title: '顾问管理', requiresAuth: true }
-      }
-    ]
-  },
-  {
-    path: '/:pathMatch(.*)*',
-    redirect: '/login'
-  }
-]
+// 线上 nginx 对 /admin/ 做了 history 回退；GitHub Pages 原型没有回退，用 hash 路由避免刷新 404
+const history =
+  import.meta.env.VITE_MOCK === '1'
+    ? createWebHashHistory(import.meta.env.BASE_URL)
+    : createWebHistory(import.meta.env.BASE_URL)
 
-const router = createRouter({
-  history: createWebHistory('/admin/'),
-  routes
+// 创建路由实例
+export const router = createRouter({
+  history,
+  routes: staticRoutes // 静态路由
 })
 
-// 路由守卫
-router.beforeEach((to, _from, next) => {
-  // 设置页面标题
-  document.title = `${to.meta.title || '展会管理系统'}`
+// 初始化路由
+export function initRouter(app: App<Element>): void {
+  configureNProgress() // 顶部进度条
+  setupBeforeEachGuard(router) // 路由前置守卫
+  setupAfterEachGuard(router) // 路由后置守卫
+  app.use(router)
+}
 
-  const token = getToken()
-  const requiresAuth = to.matched.some(record => record.meta.requiresAuth)
-
-  if (requiresAuth && !token) {
-    // 需要认证但没有token，跳转到登录页
-    next({
-      path: '/login',
-      query: { redirect: to.fullPath }
-    })
-  } else if (to.path === '/login' && token) {
-    // 已登录但访问登录页，跳转到首页
-    next('/admin')
-  } else {
-    next()
-  }
-})
-
-export default router 
+// 主页路径：登录后进入概览
+export const HOME_PAGE_PATH = '/dashboard'

@@ -1,6 +1,6 @@
 import request from '@/utils/request'
-import type { ContactProgress, Registration, RegistrationQuery } from '@/types/registration'
-import type { ApiResponse, TableDataInfo } from '@/types/common'
+import type { ContactProgress, Registration, RegistrationQuery } from '@/types/model/registration'
+import type { ApiResponse, TableDataInfo } from '@/types/model/common'
 
 // 获取报名列表
 export function listRegistration(query: RegistrationQuery) {

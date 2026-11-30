@@ -1,5 +1,5 @@
-# 原型预览：master 更新后用 mock 数据静态生成官网并逐页截图，发布到 GitHub Pages
-# 地址：https://liming-cloud.github.io/exhibition/ ，截图：/exhibition/screenshots/
+# 原型预览：master 更新后用 mock 数据静态生成官网、构建后台原型，逐页截图，发布到 GitHub Pages
+# 地址：官网 https://liming-cloud.github.io/exhibition/ ，后台 /exhibition/admin/ ，截图 /exhibition/screenshots/
 name: Prototype preview
 
 on:
@@ -31,13 +31,20 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-          cache-dependency-path: exhibition-webside/pnpm-lock.yaml
+          cache-dependency-path: |
+            exhibition-webside/pnpm-lock.yaml
+            exhibition-admin/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - name: 静态生成（mock 数据）
         run: npx nuxi generate
         env:
           NUXT_PUBLIC_MOCK: '1'
           NUXT_APP_BASE_URL: /exhibition/
+      - name: 后台原型构建（mock 数据，任意密码登录）
+        working-directory: exhibition-admin
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build:mock --outDir ../exhibition-webside/.output/public/admin --emptyOutDir
       - name: 逐页截图
         run: bash ../.github/scripts/screenshots.sh .output/public
       - uses: actions/upload-pages-artifact@v3

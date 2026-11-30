@@ -33,3 +33,7 @@ export const cleanRichHtml = (html?: string) => {
     .replace(/<\/?(script|style|iframe|object|embed|link|meta)\b[^>]*>/gi, '')
     .replace(/<[a-z][^>]*>/gi, cleanTag)
 }
+
+/** 富文本是否为空：编辑器清空后是 <p><br></p>；只有图片也算有内容 */
+export const isBlankHtml = (html?: string) =>
+  !html || (!/<img\b/i.test(html) && html.replace(/<[^>]+>|&nbsp;|\s/g, '') === '')

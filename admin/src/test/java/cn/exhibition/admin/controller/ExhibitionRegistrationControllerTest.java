@@ -7,7 +7,11 @@ import cn.exhibition.admin.domain.enums.ContactProgress;
 import cn.exhibition.admin.mapper.ExhibitionDetailMapper;
 import cn.exhibition.admin.mapper.ExhibitionRegistrationMapper;
 import cn.exhibition.admin.service.impl.ExhibitionRegistrationServiceImpl;
+import com.baomidou.mybatisplus.core.MybatisConfiguration;
+import com.baomidou.mybatisplus.core.conditions.AbstractWrapper;
+import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -107,6 +111,41 @@ class ExhibitionRegistrationControllerTest {
         mvc.perform(get("/exhibition/registration/page").param("pageSize", "1000")).andExpect(status().isOk());
 
         assertThat(page.getAllValues()).extracting(Page::getSize).containsExactly(10L, 100L);
+    }
+
+    /** 记下 selectPage 收到的查询条件（lambda 条件要先注册实体的表信息才能生成 SQL） */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private ArgumentCaptor<AbstractWrapper<ExhibitionRegistrationPo, ?, ?>> captureQuery() {
+        TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""), ExhibitionRegistrationPo.class);
+        ArgumentCaptor<AbstractWrapper<ExhibitionRegistrationPo, ?, ?>> query = (ArgumentCaptor) ArgumentCaptor.forClass(AbstractWrapper.class);
+        when(mapper.selectPage(any(), query.capture())).thenAnswer(invocation -> invocation.getArgument(0));
+        return query;
+    }
+
+    @Test
+    void page_filtersByExhibitionContactAndProgress() throws Exception {
+        var query = captureQuery();
+
+        mvc.perform(get("/exhibition/registration/page")
+                        .param("exhibitionName", "迪拜")
+                        .param("contactName", "张")
+                        .param("contactProgress", "UNCONTACTED"))
+                .andExpect(status().isOk());
+
+        assertThat(query.getValue().getSqlSegment())
+                .contains("exhibition_name LIKE", "contact_name LIKE", "contact_progress =");
+        assertThat(query.getValue().getParamNameValuePairs().values())
+                .contains("%迪拜%", "%张%", ContactProgress.UNCONTACTED);
+    }
+
+    @Test
+    void page_ignoresBlankFilters() throws Exception {
+        var query = captureQuery();
+
+        mvc.perform(get("/exhibition/registration/page").param("exhibitionName", " ").param("contactName", ""))
+                .andExpect(status().isOk());
+
+        assertThat(query.getValue().getSqlSegment()).doesNotContain("LIKE", "contact_progress");
     }
 
     @Test

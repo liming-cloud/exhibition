@@ -1,6 +1,6 @@
 import request from '@/utils/request'
-import type {Consultant} from '@/types/consultant'
-import type {ApiResponse} from '@/types/common'
+import type {Consultant} from '@/types/model/consultant'
+import type {ApiResponse} from '@/types/model/common'
 
 /** 全部顾问，按排序升序 */
 export function listConsultant() {
