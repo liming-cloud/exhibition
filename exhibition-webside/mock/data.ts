@@ -408,7 +408,8 @@ export const exhibitions = exhibitionRows.map(
       exhibitionType,
       // 新增约定：主推展会标记、封面图、一句话介绍
       featured,
-      coverUrl: 'mock/exhibition.svg',
+      // 3、7、11… 号没有封面，演示用图集第一张代替（#55）
+      coverUrl: i % 4 === 2 ? null : 'mock/exhibition.svg',
       summary: `${countryName}${location}举办，雅博展览为中国区代理，提供展位预订与全程参展服务。`,
       // 新增约定（#55）：主办单位、举办周期、展会图片（相对路径数组，旧展会为 null）
       organizer: structured ? '当地行业协会与国际展览公司联合主办' : null,
