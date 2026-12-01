@@ -101,7 +101,48 @@ scripts/check-uploads.sh
 
 `check-uploads.sh` 输出「引用数 / 可打开数 / 缺失清单」，有打不开的上传文件时退出码为 1。富文本里 `file:///` 开头的图片是编辑时从 Word/WPS 粘贴进来的本机临时文件，任何环境都打不开，脚本单独列出，需要在后台重新上传。
 
-## 服务器首次切换（替换旧部署）
+## 线上服务器（topexpo.com.cn）
+
+阿里云 ECS（Alibaba Cloud Linux 3，2 核 1.8G + 2G swap，40G 系统盘），2026-12-01 从旧部署切换而来（#24）。以下为当天实测布局。
+
+| 路径 | 内容 |
+|---|---|
+| `/opt/exhibition/.env` | 7 项配置：`DB_PASSWORD`、`HTTP_PORT=80`、`COMPOSE_FILE`（http + https 两个 compose 文件）、`CERT_DIR`、后台账号三项；权限 600 |
+| `/opt/exhibition/current` | 指向 `releases/exhibition-<版本>`（切换时为 `exhibition-0fb2470`） |
+| `/opt/exhibition/certs/` | `fullchain.pem`、`privkey.pem`，由 acme.sh 写入 |
+| `/var/lib/docker/volumes/exhibition_mysql-data/_data` | 数据库（容器内 `/var/lib/mysql`） |
+| `/var/lib/docker/volumes/exhibition_upload-data/_data` | 上传文件（容器内 `/Users/sunliming/work/text`，数据库里存的是容器内路径） |
+| `/root/legacy-backup-20261201-160144/` | 旧部署备份（数据库、上传文件、旧配置、MySQL 数据目录），确认无用后可删 |
+
+| 容器 | 对外端口 | 挂载（除数据卷外都是只读） |
+|---|---|---|
+| `exhibition-nginx-1` | 80、443（80 跳 443） | `current/app/admin-dist`、`certs/`、`current/nginx/https.conf`、`current/nginx/locations.conf` |
+| `exhibition-webside-1` | 无 | `current/app/webside` |
+| `exhibition-admin-api-1` | 无 | `current/app/admin.jar`、上传数据卷 |
+| `exhibition-mysql-1` | 无 | 数据库数据卷 |
+
+系统层：
+- Docker 开机自启，容器 `restart: unless-stopped`，服务器重启后自动恢复。`/etc/docker/daemon.json` 配置镜像站 `docker.m.daocloud.io`，日志每个文件 20m、保留 3 个
+- swap：`/swapfile` 2G，已写入 `/etc/fstab`
+- 证书：`/root/.acme.sh/` 的 `*.topexpo.com.cn` 泛域名证书，阿里云 DNS 验证；root 的 cron 每天 00:26 检查续期，续期后写入 `/opt/exhibition/certs` 并执行 `docker exec exhibition-nginx-1 nginx -s reload`
+
+日常运维（root，`cd /opt/exhibition && source current/scripts/common.sh` 后使用 `dc`，更多命令见上文「日常命令」）：
+
+```bash
+# 备份：数据库 + 上传文件
+dc exec -T mysql sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --databases exhibition' > /root/backup-$(date +%F).sql
+dc exec -T admin-api sh -c 'tar -czf - -C "$UPLOAD" .' > /root/uploads-$(date +%F).tgz
+
+# 升级：本机 deploy/scripts/release.sh 打包，scp 到服务器后安装
+bash current/scripts/install.sh /root/exhibition-<版本>.tar.gz
+# 新版本带迁移时：先按上面备份，再按 sql/README.md 执行 current/sql/migrations/ 里未执行过的迁移，然后 dc restart admin-api
+bash current/scripts/check-uploads.sh    # 核对图片
+
+# 回滚：安装旧版本包；或直接切回旧版本目录（迁移需要另外回滚）
+ln -sfn releases/exhibition-<旧版本> current && dc up -d --force-recreate
+```
+
+## 服务器首次切换（替换旧部署，2026-12-01 已完成）
 
 旧部署是主机上的 nginx + systemd 后端 + pm2 官网 + MySQL。按下面顺序切换，停机时间大约是第 3～5 步（几分钟）。
 
