@@ -9,7 +9,8 @@ die() { printf '\033[1;31m错误：\033[0m%s\n' "$*" >&2; exit 1; }
 # 对当前版本执行 docker compose（统一项目名、目录与 .env）
 dc() {
   [ -e "$EXH_HOME/current" ] || die "$EXH_HOME/current 不存在，请先用 install.sh 安装"
-  docker compose -p exhibition --project-directory "$EXH_HOME/current" --env-file "$EXH_HOME/.env" "$@"
+  # .env 里的 COMPOSE_FILE 是相对路径，compose 按当前目录解析，所以先进入版本目录
+  (cd "$EXH_HOME/current" && docker compose -p exhibition --project-directory . --env-file "$EXH_HOME/.env" "$@")
 }
 
 # 等待后端经 nginx 可访问

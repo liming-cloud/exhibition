@@ -15,7 +15,8 @@ if [[ "$SRC" =~ ^https?:// ]]; then
   SRC=$TMP
 fi
 
-NAME=$(tar -tzf "$SRC" | head -1 | cut -d/ -f1)
+# 用 sed 读完整个列表再取第一项：head 提前退出会让 tar 收到 SIGPIPE，在 pipefail 下中断脚本
+NAME=$(tar -tzf "$SRC" | sed -n '1s#/.*##p')
 [[ "$NAME" == exhibition-* ]] || die "不是有效的 Release 包"
 log "解压 $NAME"
 rm -rf "$EXH_HOME/releases/$NAME"
