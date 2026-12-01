@@ -22,6 +22,16 @@
             </div>
           </template>
         </ElTableColumn>
+        <ElTableColumn label="负责大洲" min-width="180">
+          <template #default="{ row }">
+            <template v-if="row.continents?.length">
+              <ElTag v-for="code in row.continents" :key="code" class="mr-1" disable-transitions>
+                {{ continentName(code) }}
+              </ElTag>
+            </template>
+            <span v-else class="row-sub">通用</span>
+          </template>
+        </ElTableColumn>
         <ElTableColumn prop="phone" label="电话" min-width="150" />
         <ElTableColumn label="微信" min-width="150">
           <template #default="{ row }">{{ row.wechat || '—' }}</template>
@@ -50,6 +60,14 @@
             class="w-full"
           />
         </ElFormItem>
+        <ElFormItem label="负责大洲" prop="continents">
+          <div class="w-full">
+            <ElSelect v-model="form.continents" multiple clearable placeholder="不选为通用顾问" class="w-full">
+              <ElOption v-for="c in continents" :key="c.code" :label="c.name" :value="c.code" />
+            </ElSelect>
+            <p class="form-tip">官网展会详情显示展会所在大洲的顾问（按排序前 2 位）；没有对应顾问时显示通用顾问</p>
+          </div>
+        </ElFormItem>
         <ElFormItem label="电话" prop="phone">
           <ElInput v-model="form.phone" maxlength="30" placeholder="手机或座机" />
         </ElFormItem>
@@ -73,6 +91,7 @@
   import { addConsultant, delConsultant, listConsultant, updateConsultant } from '@/api/consultant'
   import { confirmDanger } from '@/utils/confirm'
   import type { Consultant } from '@/types/model/consultant'
+  import { useGlobalAreas } from '@/hooks/business/useGlobalAreas'
 
   defineOptions({ name: 'Consultant' })
 
@@ -89,6 +108,15 @@
   }
   onMounted(load)
 
+  // 大洲选项来自全球区域表，去重后按首次出现顺序
+  const { areas } = useGlobalAreas()
+  const continents = computed(() =>
+    areas.value
+      .filter((a, i, all) => a.continentCode && all.findIndex((x) => x.continentCode === a.continentCode) === i)
+      .map((a) => ({ code: a.continentCode, name: a.continentName }))
+  )
+  const continentName = (code: string) => continents.value.find((c) => c.code === code)?.name ?? code
+
   // 负责区域：给出常用写法，也可自己填
   const regions = ['欧洲', '中东/非洲', '亚太', '美洲', '东南亚', '俄罗斯/中亚'].map((r) => `${r}展会顾问`)
   const suggestRegions = (query: string, cb: (items: { value: string }[]) => void) =>
@@ -97,7 +125,7 @@
   const dialogVisible = ref(false)
   const saving = ref(false)
   const formRef = ref<FormInstance>()
-  const emptyForm = (): Consultant => ({ name: '', title: '', phone: '', wechat: '', sort: 0 })
+  const emptyForm = (): Consultant => ({ name: '', title: '', phone: '', wechat: '', continents: [], sort: 0 })
   const form = reactive<Consultant>(emptyForm())
 
   const rules: FormRules = {
@@ -108,6 +136,7 @@
 
   const openDialog = (row?: Consultant) => {
     Object.assign(form, emptyForm(), { id: undefined }, row ?? { sort: list.value.length + 1 })
+    form.continents = [...(row?.continents ?? [])]
     dialogVisible.value = true
   }
 
@@ -120,6 +149,7 @@
         title: form.title.trim(),
         phone: form.phone.trim(),
         wechat: form.wechat?.trim() || null,
+        continents: form.continents?.length ? form.continents : null,
         sort: form.sort
       }
       await (form.id ? updateConsultant(form.id, body) : addConsultant(body))

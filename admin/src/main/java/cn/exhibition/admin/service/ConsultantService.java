@@ -15,6 +15,11 @@ public interface ConsultantService {
      */
     List<ConsultantPo> list();
 
+    /**
+     * 负责该大洲的顾问前 2 位；没有时取通用顾问（未选大洲）前 2 位
+     */
+    List<ConsultantPo> forContinent(String continentCode);
+
     void add(ConsultantDto dto);
 
     /**

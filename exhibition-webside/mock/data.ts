@@ -371,24 +371,29 @@ const exhibitionRows: [string, string, string, string, string, string, boolean][
   ]
 ]
 
-const exhibitionContent = (name: string, location: string, time: string) => `
+// 新结构（#55）：正文只写简介和展品范围，主办单位、周期、图集单独填，参展服务和顾问由官网统一显示
+const exhibitionContent = (name: string) => `
 <h2>展会简介</h2>
 <p>${name}是该领域最具影响力的专业展会之一，每届吸引来自全球 60 多个国家和地区的数千家展商、数万名专业观众。展会集中展示行业最新产品与技术，是中国企业开拓当地及周边市场、结识采购商和代理商的重要平台。</p>
-<h2>展会信息</h2>
-<ul>
-  <li>展会时间：${time}</li>
-  <li>展会地点：${location}</li>
-  <li>主办单位：当地行业协会与国际展览公司联合主办</li>
-  <li>中国区代理：雅博展览</li>
-</ul>
 <h2>展品范围</h2>
 <p>整机及系统、核心零部件、配套材料、检测与安装设备、相关软件与服务等。</p>
-<h2>参展服务</h2>
-<p>雅博展览提供展位预订、特装设计搭建、展品物流、签证邀请函、行程安排及展后跟进等一站式服务，符合条件的企业可申请政府展会补贴。</p>
+`
+
+// 旧数据：Word 粘贴的正文，主办单位、联系方式都写在正文里，没有新字段
+const legacyContent = (name: string, location: string, time: string) => `
+<p><strong>【展会简介】</strong></p>
+<p>${name}是该领域最具影响力的专业展会之一，每届吸引来自全球 60 多个国家和地区的数千家展商、数万名专业观众。</p>
+<p>展会时间：${time}</p>
+<p>展会地点：${location}</p>
+<p>主办单位：当地行业协会与国际展览公司联合主办</p>
+<p><strong>【展品范围】</strong></p>
+<p>整机及系统、核心零部件、配套材料、检测与安装设备、相关软件与服务等。</p>
 `
 
 export const exhibitions = exhibitionRows.map(
   ([name, countryName, location, start, end, exhibitionType, featured], i) => {
+    // 单号展会按新结构录入，双号保持旧数据（没有主办单位、周期、图集）
+    const structured = i % 2 === 0
     return {
       id: i + 1,
       name,
@@ -396,7 +401,7 @@ export const exhibitions = exhibitionRows.map(
       startDate: start,
       endDate: end,
       sort: i + 1,
-      content: exhibitionContent(name, location, `${start} 至 ${end}`),
+      content: structured ? exhibitionContent(name) : legacyContent(name, location, `${start} 至 ${end}`),
       createTime: '2026-10-01 10:00:00',
       country: areaId(countryName),
       countryName,
@@ -404,7 +409,11 @@ export const exhibitions = exhibitionRows.map(
       // 新增约定：主推展会标记、封面图、一句话介绍
       featured,
       coverUrl: 'mock/exhibition.svg',
-      summary: `${countryName}${location}举办，雅博展览为中国区代理，提供展位预订与全程参展服务。`
+      summary: `${countryName}${location}举办，雅博展览为中国区代理，提供展位预订与全程参展服务。`,
+      // 新增约定（#55）：主办单位、举办周期、展会图片（相对路径数组，旧展会为 null）
+      organizer: structured ? '当地行业协会与国际展览公司联合主办' : null,
+      cycle: structured ? '每年一届' : null,
+      gallery: structured ? ['mock/bg-hall.jpg', 'mock/bg-crowd.jpg', 'mock/bg-port.jpg'] : null
     }
   }
 )
@@ -529,7 +538,7 @@ export const contactInfo = {
     '雅博国际展览（天津）有限公司专业从事境外展会的组展工作，为参展企业提供定制化一站式出展服务，助力企业开拓国际市场。\n我们是多个海外知名能源、电梯、医疗展会的中国区代理，提供展位预订、展台设计搭建、签证行程、展品物流与补贴申请等全流程服务。'
 }
 
-// 新增约定：多顾问联系人（GET /contact/consultants）
+// 新增约定：多顾问联系人（GET /contact/consultants）；continents 为负责大洲编码（#55）
 export const consultants = [
   {
     id: 1,
@@ -537,6 +546,7 @@ export const consultants = [
     title: '欧洲展会顾问',
     phone: '138 0000 0001',
     wechat: 'yabo-wang',
+    continents: ['EU'],
     sort: 1
   },
   {
@@ -545,6 +555,7 @@ export const consultants = [
     title: '中东/非洲展会顾问',
     phone: '138 0000 0002',
     wechat: 'yabo-li',
+    continents: ['AS', 'AF'],
     sort: 2
   },
   {
@@ -553,9 +564,12 @@ export const consultants = [
     title: '亚太展会顾问',
     phone: '138 0000 0003',
     wechat: 'yabo-zhang',
+    continents: ['AS', 'OC'],
     sort: 3
   },
-  { id: 4, name: '陈经理', title: '美洲展会顾问', phone: '138 0000 0004', wechat: '', sort: 4 }
+  { id: 4, name: '陈经理', title: '美洲展会顾问', phone: '138 0000 0004', wechat: '', continents: ['NA', 'SA'], sort: 4 },
+  // 不选大洲 = 通用顾问：展会所在大洲没有顾问时显示
+  { id: 5, name: '刘经理', title: '综合展会顾问', phone: '138 0000 0005', wechat: 'yabo-liu', continents: [] as string[], sort: 5 }
 ]
 
 // 资料下载（GET /download/list，#36）：原型点击下载 mock/sample-projects.xlsx（示例小表，只有假数据）；

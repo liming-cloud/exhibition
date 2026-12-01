@@ -1,5 +1,6 @@
 import type { CountryStat, Exhibition, ExhibitionQuery, RegistrationSubmit } from '~/types/exhibition'
 import type { ApiResponse, TableDataInfo } from '~/types/common'
+import type { Consultant } from '~/types/contact'
 
 export const useExhibitionApi = () => {
   return {
@@ -21,6 +22,20 @@ export const useExhibitionApi = () => {
         method: 'GET'
       }).catch(ignoreNotFound)
       return res?.data ?? null
+    },
+
+    /**
+     * 展会负责顾问：展会所在大洲的顾问前 2 位，没有则取通用顾问；出错时返回空列表，页面隐藏顾问区
+     */
+    getConsultants: async (id: number) => {
+      try {
+        const res = await useHttp<ApiResponse<Consultant[]>>(`/exhibition/consultants/${id}`, {
+          method: 'GET'
+        })
+        return res.data ?? []
+      } catch {
+        return []
+      }
     },
 
     /**

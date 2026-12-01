@@ -4,8 +4,11 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
+
+import java.util.List;
 
 /**
  * 顾问新增、修改请求
@@ -27,6 +30,11 @@ public class ConsultantDto {
 
     @Size(max = 50, message = "微信号不能超过 50 个字")
     private String wechat;
+
+    /**
+     * 负责大洲编码，如 EU；不选为通用顾问
+     */
+    private List<@Pattern(regexp = "[A-Z]{2}", message = "负责大洲不正确") String> continents;
 
     @NotNull(message = "排序不能为空")
     @Min(value = 0, message = "排序范围 0-999")

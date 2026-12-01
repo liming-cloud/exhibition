@@ -29,7 +29,7 @@ class PublicApiTest {
                 "GET /cases/page", "GET /cases/detail/{id}",
                 "GET /subsidies/page", "GET /subsidies/detail/{id}",
                 "GET /carousel/page", "GET /carousel/detail/{id}",
-                "GET /contact/info", "GET /contact/consultants",
+                "GET /contact/info", "GET /contact/consultants", "GET /exhibition/consultants/{id}",
                 "GET /file/preview",
                 "GET /download/list", "GET /download/{id}",
                 "POST /exhibition/registration/submit");

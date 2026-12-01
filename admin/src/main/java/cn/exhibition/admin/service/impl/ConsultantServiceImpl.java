@@ -18,6 +18,11 @@ public class ConsultantServiceImpl implements ConsultantService {
 
     private static final String NOT_FOUND = "顾问不存在";
 
+    /**
+     * 展会详情显示的顾问人数
+     */
+    private static final int EXHIBITION_LIMIT = 2;
+
     private final ConsultantMapper consultantMapper;
 
     @Override
@@ -25,6 +30,22 @@ public class ConsultantServiceImpl implements ConsultantService {
         return consultantMapper.selectList(Wrappers.<ConsultantPo>lambdaQuery()
                 .orderByAsc(ConsultantPo::getSort)
                 .orderByAsc(ConsultantPo::getId));
+    }
+
+    @Override
+    public List<ConsultantPo> forContinent(String continentCode) {
+        List<ConsultantPo> all = list();
+        List<ConsultantPo> regional = all.stream()
+                .filter(c -> c.getContinents() != null && c.getContinents().contains(continentCode))
+                .limit(EXHIBITION_LIMIT)
+                .toList();
+        if (!regional.isEmpty()) {
+            return regional;
+        }
+        return all.stream()
+                .filter(c -> c.getContinents() == null || c.getContinents().isEmpty())
+                .limit(EXHIBITION_LIMIT)
+                .toList();
     }
 
     @Override

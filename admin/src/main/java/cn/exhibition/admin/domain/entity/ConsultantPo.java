@@ -6,16 +6,18 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 顾问联系人
  */
 @Data
-@TableName(value = "consultant")
+@TableName(value = "consultant", autoResultMap = true)
 public class ConsultantPo {
     @TableId(value = "id", type = IdType.AUTO)
     private Integer id;
@@ -40,6 +42,12 @@ public class ConsultantPo {
      */
     @TableField(value = "wechat", updateStrategy = FieldStrategy.ALWAYS)
     private String wechat;
+
+    /**
+     * 负责大洲编码（global_area.continent_code），为空是通用顾问；修改时传空会清空
+     */
+    @TableField(value = "continents", typeHandler = JacksonTypeHandler.class, updateStrategy = FieldStrategy.ALWAYS)
+    private List<String> continents;
 
     /**
      * 排序，小的在前

@@ -6,6 +6,7 @@ import cn.exhibition.admin.database.TableDataInfo;
 import cn.exhibition.admin.domain.R;
 import cn.exhibition.admin.domain.dto.ExhibitionDto;
 import cn.exhibition.admin.domain.bo.ExhibitionBo;
+import cn.exhibition.admin.domain.entity.ConsultantPo;
 import cn.exhibition.admin.domain.entity.ExhibitionDetailPo;
 import cn.exhibition.admin.domain.entity.GlobalAreaPo;
 import cn.exhibition.admin.domain.vo.CountryStatVo;
@@ -54,6 +55,15 @@ public class ExhibitionController {
     @GetMapping("/detail/{id}")
     public R<ExhibitionDetailPo> detail(@PathVariable Integer id) {
         return R.ok(exhibitionService.findById(id));
+    }
+
+    /**
+     * 展会详情页显示的顾问：展会所在大洲的顾问按 sort 取前 2 位，没有则取通用顾问前 2 位
+     */
+    @PublicApi
+    @GetMapping("/consultants/{id}")
+    public R<List<ConsultantPo>> consultants(@PathVariable Integer id) {
+        return R.ok(exhibitionService.consultants(id));
     }
 
     /**

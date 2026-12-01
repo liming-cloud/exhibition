@@ -7,14 +7,16 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
-@TableName(value = "exhibition_detail")
+@TableName(value = "exhibition_detail", autoResultMap = true)
 public class ExhibitionDetailPo {
     @TableId(value = "id", type = IdType.AUTO)
     private Integer id;
@@ -87,6 +89,24 @@ public class ExhibitionDetailPo {
      */
     @TableField(value = "summary", updateStrategy = FieldStrategy.ALWAYS)
     private String summary;
+
+    /**
+     * 主办单位；修改时传空会清空
+     */
+    @TableField(value = "organizer", updateStrategy = FieldStrategy.ALWAYS)
+    private String organizer;
+
+    /**
+     * 举办周期，如「每年一届」；修改时传空会清空
+     */
+    @TableField(value = "cycle", updateStrategy = FieldStrategy.ALWAYS)
+    private String cycle;
+
+    /**
+     * 展会图片（上传接口返回的相对路径），按显示顺序；旧展会为 null
+     */
+    @TableField(value = "gallery", typeHandler = JacksonTypeHandler.class, updateStrategy = FieldStrategy.ALWAYS)
+    private List<String> gallery;
 
     /**
      * 创建时间，新增时由后端填写

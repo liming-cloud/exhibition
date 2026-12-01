@@ -10,6 +10,7 @@ import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 import java.time.LocalDate;
+import java.util.List;
 
 /**
  * 展会新增、修改请求；国家名称由后端按国家 id 填写
@@ -55,6 +56,18 @@ public class ExhibitionDto {
 
     @Size(max = 200, message = "一句话介绍不能超过 200 个字")
     private String summary;
+
+    @Size(max = 100, message = "主办单位不能超过 100 个字")
+    private String organizer;
+
+    @Size(max = 50, message = "举办周期不能超过 50 个字")
+    private String cycle;
+
+    /**
+     * 展会图片相对路径，按显示顺序
+     */
+    @Size(max = 12, message = "展会图片最多 12 张")
+    private List<@NotBlank(message = "展会图片地址不能为空") @Size(max = 255, message = "展会图片地址过长") String> gallery;
 
     @AssertTrue(message = "结束日期不能早于开始日期")
     public boolean isDateRangeValid() {

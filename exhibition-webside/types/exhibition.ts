@@ -28,6 +28,9 @@ export interface Exhibition {
   featured?: boolean // 主推展会：未结束的在列表里排最前（#5）
   coverUrl?: string | null // 封面图，后台可不填（#5）
   summary?: string | null // 一句话简介，后台可不填（#5）
+  organizer?: string | null // 主办单位，只有详情接口返回，可不填（#55）
+  cycle?: string | null // 举办周期，如「每年一届」，可不填（#55）
+  gallery?: string[] | null // 展会图片相对路径，按显示顺序；旧展会为 null（#55）
 }
 
 /** 有展会的国家及展会数量（/exhibition/countries） */

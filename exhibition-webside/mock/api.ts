@@ -96,6 +96,15 @@ export const mockApi = (path: string, query: Record<string, any>) => {
     )
   }
   if (path.startsWith('/exhibition/detail/')) return detail(exhibitions)
+  // 与后端一致：展会所在大洲的顾问前 2 位，没有则取通用顾问前 2 位（#55）
+  if (path.startsWith('/exhibition/consultants/')) {
+    const exhibition = exhibitions.find(item => item.id === id)
+    if (!exhibition) throw new MockNotFound(`${path} 不存在`)
+    const code = areas.find(a => a.id === exhibition.country)?.continentCode ?? ''
+    const sorted = [...consultants].sort((a, b) => a.sort - b.sort || a.id - b.id)
+    const regional = sorted.filter(c => c.continents.includes(code))
+    return ok((regional.length ? regional : sorted.filter(c => !c.continents.length)).slice(0, 2))
+  }
   if (path === '/exhibition/registration/submit') return ok(null)
   if (path === '/information/page')
     return page(byKeyword(informations, 'title', query.title).sort(newestFirst).map(withSummary), query)
