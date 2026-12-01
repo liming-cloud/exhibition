@@ -5,7 +5,9 @@
       en="Exhibitions"
       :desc="`共 ${allCount} 个展会，覆盖 ${countryCount} 个国家`"
       :crumbs="[{ name: '展会列表' }]"
-    />
+    >
+      <DownloadLinks />
+    </PageBanner>
 
     <div class="container py-8 md:py-12">
       <!-- 筛选条件全部写进地址栏：可分享，首页「查看更多」带 ?country= 进入 -->
@@ -118,6 +120,7 @@ import EmptyState from '~/components/common/EmptyState.vue'
 import AppPagination from '~/components/common/AppPagination.vue'
 import ConsultBar from '~/components/common/ConsultBar.vue'
 import RegistrationModal from '~/components/common/RegistrationModal.vue'
+import DownloadLinks from '~/components/common/DownloadLinks.vue'
 
 const api = useApi()
 const route = useRoute()

@@ -23,7 +23,7 @@
   <ClientOnly>
     <el-dialog v-model="qrVisible" title="添加微信咨询" width="300px" align-center>
       <div class="text-center">
-        <img :src="assetUrl(site.qrcode)" alt="微信二维码" class="mx-auto w-44 h-44" />
+        <img :src="contact.qrcode" alt="微信二维码" class="mx-auto w-44 h-44" />
         <p class="mt-3 text-sm text-neutral-600">长按识别二维码，或搜索微信号</p>
         <p v-if="contact.mobile" class="mt-1 font-medium text-neutral-900">
           {{ contact.mobile }}（手机同号）
@@ -34,8 +34,6 @@
 </template>
 
 <script setup lang="ts">
-import { site } from '~/constants/site'
-
 const route = useRoute()
 const contact = useSiteContact()
 const qrVisible = ref(false)

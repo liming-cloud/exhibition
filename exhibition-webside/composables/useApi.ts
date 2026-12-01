@@ -4,6 +4,7 @@ import { useInformationApi } from './api/information'
 import { useSubsidiesApi } from './api/subsidies'
 import { useCasesApi } from './api/cases'
 import { useContactApi } from './api/contact'
+import { useDownloadApi } from './api/download'
 
 export const useApi = () => {
   return {
@@ -12,7 +13,8 @@ export const useApi = () => {
     information: useInformationApi(),
     subsidies: useSubsidiesApi(),
     cases: useCasesApi(),
-    contact: useContactApi()
+    contact: useContactApi(),
+    download: useDownloadApi()
   }
 }
 

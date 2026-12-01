@@ -1,5 +1,6 @@
 package cn.exhibition.admin.domain.entity;
 
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -37,6 +38,10 @@ public class ContactInfoPo implements Serializable {
 
     @TableField(value = "company_profile", typeHandler = JacksonTypeHandler.class)
     private String companyProfile;
+
+    /** 微信二维码（相对上传目录的路径）；清空时要写入 null，所以总是参与更新 */
+    @TableField(value = "wechat_qrcode", updateStrategy = FieldStrategy.ALWAYS)
+    private String wechatQrcode;
 
     @TableField(value = "create_time")
     private LocalDateTime createTime;

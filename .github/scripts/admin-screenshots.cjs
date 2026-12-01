@@ -16,7 +16,8 @@ const pages = [
   ['10-案例', '/content/cases'],
   ['11-首页轮播图', '/content/carousel'],
   ['12-联系信息', '/site/contact'],
-  ['13-顾问', '/site/consultant']
+  ['13-顾问', '/site/consultant'],
+  ['14-资料下载', '/content/download']
 ]
 
 ;(async () => {

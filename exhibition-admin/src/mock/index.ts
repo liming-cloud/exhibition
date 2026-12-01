@@ -1,7 +1,7 @@
 /**
  * 原型模式（VITE_MOCK=1）的接口模拟：axios 适配器 + 内存数据
  *
- * - 展会、资讯、案例、补贴、轮播图、联系信息、顾问与官网原型共用 exhibition-webside/mock/data.ts
+ * - 展会、资讯、案例、补贴、轮播图、联系信息、顾问、资料下载与官网原型共用 exhibition-webside/mock/data.ts
  * - 报名在这里生成；登录任意密码都成功；上传的图片用本地 blob 地址
  * - 筛选、排序和后端一致；数据只在当前页面内存里，刷新后恢复
  */
@@ -67,6 +67,14 @@ const db = {
   subsidies: clone(seed.subsidies) as Row[],
   consultants: clone(seed.consultants) as Row[],
   contactInfo: clone(seed.contactInfo) as Record<string, any>,
+  downloads: seed.downloadFiles.map((f) => ({
+    ...f,
+    filePath: `mock/sample-projects.${f.fileType}`,
+    originalName: `${f.name}.${f.fileType}`,
+    enabled: true,
+    sort: 0,
+    createTime: f.updateTime
+  })) as Row[],
   registrations: buildRegistrations() as Row[]
 }
 
@@ -229,6 +237,29 @@ on('put', '/contact/update', (_m, _p, body) => {
 })
 on('get', '/contact/consultants', () => ok(clone([...db.consultants].sort((a, b) => a.sort - b.sort || a.id - b.id))))
 resource('/contact/consultants', () => db.consultants)
+
+// 资料下载：只记文件名和大小，不保存内容
+const fileFields = (file: File) => ({
+  filePath: `mock/${file.name}`,
+  originalName: file.name,
+  fileSize: file.size,
+  updateTime: now()
+})
+on('get', '/download/all', () => ok(clone([...db.downloads].sort((a, b) => a.sort - b.sort || a.id - b.id))))
+on('post', '/download/add', (_m, _p, body: FormData) => {
+  const id = Math.max(0, ...db.downloads.map((r) => r.id)) + 1
+  const file = body.get('file') as File
+  db.downloads.push({ id, name: body.get('name'), enabled: true, sort: 0, createTime: now(), ...fileFields(file) })
+  return ok(undefined, '上传成功')
+})
+on('post', '/download/replace/:id', ([id], _p, body: FormData) => {
+  Object.assign(find(db.downloads, id), fileFields(body.get('file') as File))
+  return ok(undefined, '替换成功')
+})
+on('put', '/download/update/:id', ([id], _p, body) => {
+  Object.assign(find(db.downloads, id), body, { updateTime: now() })
+  return ok(undefined, '修改成功')
+})
 
 const parseBody = (data: unknown) => {
   if (typeof data !== 'string') return data

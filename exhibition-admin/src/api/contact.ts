@@ -11,6 +11,8 @@ export interface ContactInfo {
     holidayArrangement: string
     email: string
     companyProfile: string
+    /** 微信二维码（上传接口返回的相对路径），为空时官网显示默认二维码 */
+    wechatQrcode: string | null
     createTime?: string
     updateTime?: string
 }

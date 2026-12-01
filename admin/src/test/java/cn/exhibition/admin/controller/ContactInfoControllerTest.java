@@ -18,6 +18,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -75,6 +76,32 @@ class ContactInfoControllerTest {
         verify(mapper).updateById(saved.capture());
         assertThat(saved.getValue().getId()).isEqualTo(1);
         assertThat(saved.getValue().getContactPerson()).isEqualTo("李四");
+    }
+
+    @Test
+    void update_savesAndClearsWechatQrcode() throws Exception {
+        ContactInfoPo existing = new ContactInfoPo();
+        existing.setId(1);
+        when(mapper.selectOne(any())).thenReturn(existing);
+
+        mvc.perform(put("/contact/update").contentType(MediaType.APPLICATION_JSON)
+                        .content(BODY.replace("\"id\":99", "\"wechatQrcode\":\"2026/12/abc.png\"")))
+                .andExpect(status().isOk());
+        mvc.perform(put("/contact/update").contentType(MediaType.APPLICATION_JSON).content(BODY))
+                .andExpect(status().isOk());
+
+        ArgumentCaptor<ContactInfoPo> saved = ArgumentCaptor.forClass(ContactInfoPo.class);
+        verify(mapper, times(2)).updateById(saved.capture());
+        assertThat(saved.getAllValues().get(0).getWechatQrcode()).isEqualTo("2026/12/abc.png");
+        assertThat(saved.getAllValues().get(1).getWechatQrcode()).isNull();
+    }
+
+    @Test
+    void update_rejectsNonImageQrcode() throws Exception {
+        mvc.perform(put("/contact/update").contentType(MediaType.APPLICATION_JSON)
+                        .content(BODY.replace("\"id\":99", "\"wechatQrcode\":\"2026/12/abc.pdf\"")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.msg").value("微信二维码只能是 png 或 jpg 图片"));
     }
 
     @Test

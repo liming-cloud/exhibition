@@ -557,3 +557,9 @@ export const consultants = [
   },
   { id: 4, name: '陈经理', title: '美洲展会顾问', phone: '138 0000 0004', wechat: '', sort: 4 }
 ]
+
+// 资料下载（GET /download/list，#36）：原型点击下载 mock/sample-projects.xlsx（示例小表，只有假数据）；
+// 大小按真实「全球海外项目表」填写，便于预览入口文字长度
+export const downloadFiles = [
+  { id: 1, name: '全球海外项目表', fileType: 'xlsx', fileSize: 1992294, updateTime: '2026-11-26 10:00:00' }
+]

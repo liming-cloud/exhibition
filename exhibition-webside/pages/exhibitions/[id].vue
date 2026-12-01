@@ -41,6 +41,9 @@
             <i class="fas fa-phone-alt"></i>电话咨询 {{ contact.hotline }}
           </a>
         </div>
+        <div class="mt-4 grid gap-2 text-sm">
+          <DownloadLinks />
+        </div>
       </aside>
 
       <div class="min-w-0 lg:order-1 space-y-10">
@@ -100,6 +103,7 @@ import DateBlock from '~/components/common/DateBlock.vue'
 import ConsultantCard from '~/components/common/ConsultantCard.vue'
 import RegistrationModal from '~/components/common/RegistrationModal.vue'
 import RichContent from '~/components/common/RichContent.vue'
+import DownloadLinks from '~/components/common/DownloadLinks.vue'
 
 definePageMeta({ hideContactBar: true })
 

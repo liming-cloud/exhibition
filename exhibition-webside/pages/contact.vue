@@ -30,7 +30,7 @@
           </p>
         </div>
         <div class="flex items-center gap-5 rounded-lg border border-neutral-200 bg-white p-5 md:p-6">
-          <img :src="assetUrl(site.qrcode)" alt="微信二维码" class="h-28 w-28 shrink-0 rounded-md border border-neutral-200" />
+          <img :src="contact.qrcode" alt="微信二维码" class="h-28 w-28 shrink-0 rounded-md border border-neutral-200" />
           <div class="min-w-0">
             <h2 class="text-lg font-semibold text-neutral-900">加微信咨询</h2>
             <p class="mt-1 text-sm text-neutral-600">扫码添加顾问微信</p>
@@ -75,7 +75,6 @@
 import PageBanner from '~/components/common/PageBanner.vue'
 import SectionTitle from '~/components/common/SectionTitle.vue'
 import ConsultantCard from '~/components/common/ConsultantCard.vue'
-import { site } from '~/constants/site'
 
 const api = useApi()
 
@@ -84,6 +83,7 @@ const [{ data: info }, { data: consultantList }] = await Promise.all([
   useAsyncData('contact-consultants', () => api.contact.getConsultants())
 ])
 
+const contact = useSiteContact()
 const phones = computed(() => info.value?.phone?.filter(Boolean) ?? [])
 const consultants = computed(() => consultantList.value ?? [])
 const mapHref = computed(() => `https://uri.amap.com/search?keyword=${encodeURIComponent(info.value?.address ?? '')}`)

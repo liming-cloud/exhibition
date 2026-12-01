@@ -10,5 +10,9 @@ export const fileUrl = (path?: string) => {
     : `/api/file/preview?path=${encodeURIComponent(path)}`
 }
 
+// 资料下载地址；mock 模式下载示例表格
+export const downloadUrl = (id: number) =>
+  useRuntimeConfig().public.mock ? assetUrl('mock/sample-projects.xlsx') : `/api/download/${id}`
+
 // 电话号码转拨号链接：多个号码用「/」分隔时取第一个，去掉空格和横线
 export const telHref = (phone: string) => `tel:${phone.split('/')[0].replace(/[^\d+]/g, '')}`
