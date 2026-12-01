@@ -77,17 +77,19 @@
       >了解下一届安排
     </div>
 
-    <div class="mt-8 text-center">
+    <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-x-6 gap-y-4 text-center">
       <NuxtLink :to="allLink" class="btn btn-secondary btn-lg">
         查看更多展会<span class="text-xs opacity-70">MORE</span
         ><i class="fas fa-arrow-right text-xs"></i>
       </NuxtLink>
+      <DownloadLinks />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ExhibitionTypeMap, type CountryStat, type Exhibition } from '~/types/exhibition'
+import DownloadLinks from '~/components/common/DownloadLinks.vue'
 
 // countries：有展会的国家及数量；upcoming：当前选中国家（或全部）即将开始的前几个，由页面按选中国家查询
 const props = defineProps<{ countries: CountryStat[]; upcoming: Exhibition[] }>()

@@ -6,6 +6,7 @@ import {
   cases,
   consultants,
   contactInfo,
+  downloadFiles,
   exhibitions,
   informations,
   subsidies
@@ -107,6 +108,7 @@ export const mockApi = (path: string, query: Record<string, any>) => {
   if (path === '/contact/info') return ok(contactInfo)
   // 新增约定：多顾问联系人
   if (path === '/contact/consultants') return ok(consultants)
+  if (path === '/download/list') return ok(downloadFiles)
 
   throw new MockNotFound(`mock 未覆盖该接口：${path}`)
 }

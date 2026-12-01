@@ -64,6 +64,16 @@
             </ElFormItem>
           </ElCol>
         </ElRow>
+        <ElFormItem label="微信二维码">
+          <ImageUpload
+            v-model="form.wechatQrcode"
+            accept="image/png,image/jpeg"
+            :max-mb="1"
+            width="140px"
+            height="140px"
+            tip="显示在官网页脚、手机底部「加微信」和联系我们页；png 或 jpg，1MB 以内。不上传或移除后显示默认二维码"
+          />
+        </ElFormItem>
         <ElFormItem>
           <ElButton type="primary" :loading="saving" @click="save">保存</ElButton>
           <ElButton :disabled="!dirty" @click="reset">撤销修改</ElButton>
@@ -76,6 +86,7 @@
 <script setup lang="ts">
   import { ElMessage, ElMessageBox, type FormInstance, type FormItemRule, type FormRules } from 'element-plus'
   import { getContactInfo, updateContactInfo, type ContactInfo } from '@/api/contact'
+  import ImageUpload from '@/components/business/image-upload/index.vue'
 
   defineOptions({ name: 'Contact' })
 
@@ -87,7 +98,8 @@
     workingHours: '',
     holidayArrangement: '',
     email: '',
-    companyProfile: ''
+    companyProfile: '',
+    wechatQrcode: null
   })
 
   const formRef = ref<FormInstance>()

@@ -84,6 +84,12 @@ export const routeModules: AppRouteRecord[] = [
         name: 'Carousel',
         component: '/carousel',
         meta: { title: '首页轮播图', icon: 'ri:image-line', keepAlive: true }
+      },
+      {
+        path: 'download',
+        name: 'Download',
+        component: '/download',
+        meta: { title: '资料下载', icon: 'ri:file-download-line', keepAlive: true }
       }
     ]
   },

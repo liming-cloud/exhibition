@@ -31,6 +31,7 @@ class PublicApiTest {
                 "GET /carousel/page", "GET /carousel/detail/{id}",
                 "GET /contact/info", "GET /contact/consultants",
                 "GET /file/preview",
+                "GET /download/list", "GET /download/{id}",
                 "POST /exhibition/registration/submit");
     }
 

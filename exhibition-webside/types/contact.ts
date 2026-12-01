@@ -16,6 +16,8 @@ export interface ContactInfo {
     email: string
     /** 公司简介 */
     companyProfile: string
+    /** 微信二维码（后台上传的相对路径），为空时用默认二维码 */
+    wechatQrcode?: string | null
 } 
 /**
  * 顾问联系人（GET /contact/consultants，后台「顾问管理」维护）

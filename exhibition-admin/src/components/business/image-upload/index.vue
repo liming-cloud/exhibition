@@ -3,7 +3,7 @@
   <div class="image-upload">
     <ElUpload
       :show-file-list="false"
-      accept="image/*"
+      :accept="accept"
       :http-request="upload"
       :disabled="uploading"
       class="uploader"
@@ -25,7 +25,7 @@
 </template>
 
 <script setup lang="ts">
-  import type { UploadRequestOptions } from 'element-plus'
+  import { ElMessage, type UploadRequestOptions } from 'element-plus'
   import { uploadFile } from '@/api/file'
   import { getImageUrl } from '@/utils/request'
   import { prepareImage } from '@/utils/image'
@@ -41,14 +41,20 @@
       tip?: string
       /** 选填时可移除 */
       removable?: boolean
+      /** 允许的图片类型，如 'image/png,image/jpeg'；默认任意图片 */
+      accept?: string
     }>(),
-    { maxMb: 5, width: '240px', height: '135px', tip: '', removable: true }
+    { maxMb: 5, width: '240px', height: '135px', tip: '', removable: true, accept: 'image/*' }
   )
 
   const modelValue = defineModel<string | null>()
   const uploading = ref(false)
 
   const upload = async ({ file }: UploadRequestOptions) => {
+    if (props.accept !== 'image/*' && !props.accept.split(',').includes(file.type)) {
+      ElMessage.error('图片格式不支持，请换一张')
+      return
+    }
     const image = await prepareImage(file, props.maxMb)
     if (!image) return
     uploading.value = true

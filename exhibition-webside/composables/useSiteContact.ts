@@ -1,3 +1,5 @@
+import { site } from '~/constants/site'
+
 // 后台「联系我们」维护的联系信息，页头页脚、关于我们、联系我们共用同一个 key：
 // defer：后调用的组件复用进行中的请求（默认 cancel 会重发）；getCachedData：客户端跳转复用已取到的数据
 export const useContactInfo = () => {
@@ -15,6 +17,8 @@ export const useSiteContact = () => {
     mobile: data.value?.phone?.[1] ?? '',
     email: data.value?.email ?? '',
     address: data.value?.address ?? '',
-    profile: data.value?.companyProfile ?? ''
+    profile: data.value?.companyProfile ?? '',
+    // 后台上传的微信二维码；没上传时用 public/ 下的默认二维码
+    qrcode: data.value?.wechatQrcode ? fileUrl(data.value.wechatQrcode) : assetUrl(site.qrcode)
   }))
 }

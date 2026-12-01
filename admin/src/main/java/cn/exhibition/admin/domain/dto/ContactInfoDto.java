@@ -3,6 +3,7 @@ package cn.exhibition.admin.domain.dto;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
@@ -41,4 +42,9 @@ public class ContactInfoDto {
     @NotBlank(message = "请输入公司简介")
     @Size(max = 2000, message = "公司简介不能超过 2000 个字")
     private String companyProfile;
+
+    /** 微信二维码：上传接口返回的相对路径，只收 png/jpg；不填则官网显示默认二维码 */
+    @Pattern(regexp = "[\\w/]+\\.(png|jpe?g)", message = "微信二维码只能是 png 或 jpg 图片")
+    @Size(max = 255, message = "二维码地址过长")
+    private String wechatQrcode;
 }

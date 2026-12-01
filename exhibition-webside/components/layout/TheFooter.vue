@@ -14,6 +14,11 @@
               link.name
             }}</NuxtLink>
           </li>
+          <li v-for="file in downloads" :key="`download-${file.id}`">
+            <a :href="file.href" :download="file.fileName" class="hover:text-white transition-colors">
+              <i class="fas mr-1" :class="file.icon"></i>{{ file.name }}
+            </a>
+          </li>
         </ul>
       </div>
 
@@ -42,7 +47,7 @@
       <div class="md:col-span-2">
         <h3 class="footer-title">关注我们</h3>
         <img
-          :src="assetUrl(site.qrcode)"
+          :src="contact.qrcode"
           alt="微信二维码"
           class="w-32 h-32 rounded bg-white p-1.5"
           loading="lazy"
@@ -63,6 +68,7 @@
 import { site } from '~/constants/site'
 
 const contact = useSiteContact()
+const downloads = useDownloadFiles()
 const firstParagraph = computed(() => contact.value.profile.split('\n')[0])
 
 const quickLinks = [

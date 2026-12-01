@@ -60,10 +60,24 @@ CREATE TABLE IF NOT EXISTS `contact_info` (
   `working_hours` varchar(255) DEFAULT NULL COMMENT '工作时间',
   `holiday_arrangement` varchar(255) DEFAULT NULL COMMENT '节假日安排',
   `email` varchar(100) DEFAULT NULL COMMENT '业务咨询邮箱',
+  `wechat_qrcode` varchar(255) DEFAULT NULL COMMENT '微信二维码（相对上传目录的路径）',
   `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='联系信息配置表';
+
+CREATE TABLE IF NOT EXISTS `download_file` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `name` varchar(100) NOT NULL COMMENT '显示名，下载时作为文件名',
+  `file_path` varchar(255) NOT NULL COMMENT '相对上传目录的路径（随机文件名）',
+  `original_name` varchar(255) DEFAULT NULL COMMENT '上传时的原始文件名',
+  `file_size` bigint NOT NULL DEFAULT 0 COMMENT '文件大小（字节）',
+  `enabled` tinyint(1) NOT NULL DEFAULT 1 COMMENT '是否启用，停用后官网不显示',
+  `sort` int NOT NULL DEFAULT 0 COMMENT '排序，小的在前',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='资料下载';
 
 CREATE TABLE IF NOT EXISTS `exhibition_detail` (
   `id` int NOT NULL AUTO_INCREMENT,
