@@ -82,6 +82,25 @@ dc logs -f admin-api
 dc exec mysql sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --databases exhibition' > backup.sql
 ```
 
+## 上传文件同步与核对
+
+上传文件在 `admin-api` 容器的 `$UPLOAD` 目录（`upload-data` 卷），路径沿用旧服务器的 `/Users/sunliming/work/text`。下面的步骤都可以重复执行，同名文件直接覆盖。
+
+```bash
+# 1. 导出（只读）。旧部署在主机目录，切换后在容器里
+ssh root@<服务器> 'tar -czf - -C /Users/sunliming/work/text .' > deploy/local-data/uploads.tgz
+ssh root@<服务器> 'cd /opt/exhibition && source current/scripts/common.sh && dc exec -T admin-api sh -c "tar -czf - -C \$UPLOAD ."' > deploy/local-data/uploads.tgz
+
+# 2. 导入到目标环境（本机 EXH_HOME=~/exhibition-local），只换文件不动数据库
+source scripts/common.sh
+dc exec -T admin-api sh -c 'tar -xzf - -C "$UPLOAD"' < deploy/local-data/uploads.tgz
+
+# 3. 核对：数据库里引用的文件能否通过 /api/file/preview 打开
+scripts/check-uploads.sh
+```
+
+`check-uploads.sh` 输出「引用数 / 可打开数 / 缺失清单」，有打不开的上传文件时退出码为 1。富文本里 `file:///` 开头的图片是编辑时从 Word/WPS 粘贴进来的本机临时文件，任何环境都打不开，脚本单独列出，需要在后台重新上传。
+
 ## 服务器首次切换（替换旧部署）
 
 旧部署是主机上的 nginx + systemd 后端 + pm2 官网 + MySQL。按下面顺序切换，停机时间大约是第 3～5 步（几分钟）。
@@ -98,7 +117,7 @@ dc exec mysql sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --databases exhib
      `dc exec -T mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" exhibition' < sql/migrations/001-dates-and-create-time.sql`
      `dc exec -T mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" exhibition' < sql/migrations/002-featured-and-consultant.sql`
      `dc exec -T mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" exhibition' < sql/migrations/003-admin-account.sql`（执行前后台登录会报错，执行后即可登录）
-6. **验证**：访问 https://topexpo.com.cn/ 和 /admin/，检查展会、案例、图片。
+6. **验证**：`scripts/check-uploads.sh` 核对图片全部能打开（缺失数应为 0）；访问 https://topexpo.com.cn/ 和 /admin/，检查展会、案例、图片。
    - 有问题就回滚：先 `dc down`，再执行 `scripts/cleanup-legacy.sh rollback`。
 7. **清理**（不可逆）：`scripts/cleanup-legacy.sh purge`。会检查新环境已在运行且有数据，然后要求输入 `PURGE` 确认，删除旧文件并卸载 nginx、mysql-community、java-17、nodejs、pm2/pnpm。保留 acme.sh 证书续期和备份目录。
 
