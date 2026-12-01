@@ -111,12 +111,16 @@ scripts/check-uploads.sh
    ```
 2. **预检**（只读）：`scripts/cleanup-legacy.sh plan`，核对要停用、删除和卸载的内容。
 3. **停旧**：`scripts/cleanup-legacy.sh stop`。先备份到 `/root/legacy-backup-<时间>/`（数据库导出、上传文件、/bash、nginx 配置、MySQL 数据目录），再停用旧服务。
-4. **装新**：`scripts/install.sh https://github.com/liming-cloud/exhibition/releases/download/<版本>/exhibition-<版本>.tar.gz`
+4. **装新**：`scripts/install.sh https://github.com/liming-cloud/exhibition/releases/download/<版本>/exhibition-<版本>.tar.gz`（也可以本机 `release.sh` 打包后 scp 到服务器，传本地包路径）
 5. **导数据**：`scripts/restore.sh /root/legacy-backup-<时间>/exhibition.sql /root/legacy-backup-<时间>/uploads.tgz`
-   - 旧库结构比新版本旧，导入后按 `sql/README.md` 依次执行迁移（Release 包里带 `sql/`），例如：
-     `dc exec -T mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" exhibition' < sql/migrations/001-dates-and-create-time.sql`
-     `dc exec -T mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" exhibition' < sql/migrations/002-featured-and-consultant.sql`
-     `dc exec -T mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" exhibition' < sql/migrations/003-admin-account.sql`（执行前后台登录会报错，执行后即可登录）
+   - 旧库结构比新版本旧，导入后按 `sql/README.md` 依次执行迁移（Release 包里带 `sql/`；迁移 003 执行前后台登录会报错）：
+     ```bash
+     cd /opt/exhibition && source current/scripts/common.sh
+     for f in current/sql/migrations/00[1-5]-*[!k].sql; do   # 跳过 *.rollback.sql
+       dc exec -T mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" exhibition' < "$f" || break
+     done
+     dc restart admin-api
+     ```
 6. **验证**：`scripts/check-uploads.sh` 核对图片全部能打开（缺失数应为 0）；访问 https://topexpo.com.cn/ 和 /admin/，检查展会、案例、图片。
    - 有问题就回滚：先 `dc down`，再执行 `scripts/cleanup-legacy.sh rollback`。
 7. **清理**（不可逆）：`scripts/cleanup-legacy.sh purge`。会检查新环境已在运行且有数据，然后要求输入 `PURGE` 确认，删除旧文件并卸载 nginx、mysql-community、java-17、nodejs、pm2/pnpm。保留 acme.sh 证书续期和备份目录。
