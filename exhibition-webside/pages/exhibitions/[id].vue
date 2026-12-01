@@ -2,12 +2,12 @@
   <div v-if="exhibition" class="container py-8 md:py-12">
     <AppBreadcrumb :items="[{ name: '展会列表', to: '/exhibitions' }, { name: exhibition.name }]" />
 
-    <!-- 头图 + 标题区：无封面用主色色块 -->
+    <!-- 头图 + 标题区：无封面用图集第一张，都没有时用主色色块 -->
     <header class="mt-4 grid gap-6 md:grid-cols-[280px_1fr] md:items-center">
       <div class="aspect-[16/9] md:aspect-[4/3] overflow-hidden rounded-lg bg-primary-700 flex items-center justify-center">
         <img
-          v-if="exhibition.coverUrl"
-          :src="fileUrl(exhibition.coverUrl)"
+          v-if="cover"
+          :src="cover"
           :alt="exhibition.name"
           class="h-full w-full object-cover"
         />
@@ -188,6 +188,7 @@ const facts = computed(() => {
   ].filter(f => f.value)
 })
 const gallery = computed(() => (exhibition.value?.gallery ?? []).map(fileUrl))
+const cover = computed(() => (exhibition.value?.coverUrl ? fileUrl(exhibition.value.coverUrl) : gallery.value[0]))
 
 // 两组合并去重，按开始日期升序，最多 4 条
 const related = computed(() => {
