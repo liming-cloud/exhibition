@@ -80,6 +80,26 @@ class ConsultantControllerTest {
     }
 
     @Test
+    void add_savesContinents() throws Exception {
+        mvc.perform(post("/contact/consultants/add").contentType(MediaType.APPLICATION_JSON)
+                        .content(BODY.replace("\"sort\":1,", "\"sort\":1,\"continents\":[\"EU\",\"AF\"],")))
+                .andExpect(status().isOk());
+
+        ArgumentCaptor<ConsultantPo> saved = ArgumentCaptor.forClass(ConsultantPo.class);
+        verify(mapper).insert(saved.capture());
+        assertThat(saved.getValue().getContinents()).containsExactly("EU", "AF");
+    }
+
+    @Test
+    void add_rejectsBadContinentCode() throws Exception {
+        mvc.perform(post("/contact/consultants/add").contentType(MediaType.APPLICATION_JSON)
+                        .content(BODY.replace("\"sort\":1,", "\"sort\":1,\"continents\":[\"欧洲\"],")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.msg").value("负责大洲不正确"));
+        verify(mapper, never()).insert(any(ConsultantPo.class));
+    }
+
+    @Test
     void add_wechatIsOptional() throws Exception {
         mvc.perform(post("/contact/consultants/add").contentType(MediaType.APPLICATION_JSON)
                         .content(BODY.replace("\"wechat\":\"yabo-wang\",", "")))

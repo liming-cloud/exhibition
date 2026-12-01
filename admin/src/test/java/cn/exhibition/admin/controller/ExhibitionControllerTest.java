@@ -7,9 +7,13 @@ import cn.exhibition.admin.domain.entity.GlobalAreaPo;
 import cn.exhibition.admin.domain.enums.ExhibitionType;
 import cn.exhibition.admin.domain.vo.CountryStatVo;
 import cn.exhibition.admin.domain.vo.ExhibitionListVo;
+import cn.exhibition.admin.domain.entity.ConsultantPo;
+import cn.exhibition.admin.mapper.ConsultantMapper;
 import cn.exhibition.admin.mapper.ExhibitionDetailMapper;
 import cn.exhibition.admin.mapper.GlobalAreaMapper;
+import cn.exhibition.admin.service.impl.ConsultantServiceImpl;
 import cn.exhibition.admin.service.impl.ExhibitionDetailServiceImpl;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -38,7 +42,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(ExhibitionController.class)
-@Import({ExhibitionDetailServiceImpl.class, LoggedIn.class})
+@Import({ExhibitionDetailServiceImpl.class, ConsultantServiceImpl.class, LoggedIn.class})
 class ExhibitionControllerTest {
 
     private static final String BODY = """
@@ -54,11 +58,15 @@ class ExhibitionControllerTest {
     @MockitoBean
     private GlobalAreaMapper globalAreaMapper;
 
+    @MockitoBean
+    private ConsultantMapper consultantMapper;
+
     @BeforeEach
     void country() {
         GlobalAreaPo uae = new GlobalAreaPo();
         uae.setId(8);
         uae.setCountryName("阿联酋");
+        uae.setContinentCode("AS");
         when(globalAreaMapper.selectById(8)).thenReturn(uae);
     }
 
@@ -99,6 +107,70 @@ class ExhibitionControllerTest {
         assertThat(saved.getValue().getFeatured()).isTrue();
         assertThat(saved.getValue().getCoverUrl()).isEqualTo("2026/11/a.png");
         assertThat(saved.getValue().getSummary()).isEqualTo("中东最大能源展");
+    }
+
+    @Test
+    void add_savesOrganizerCycleAndGallery() throws Exception {
+        mvc.perform(post("/exhibition/add").contentType(MediaType.APPLICATION_JSON)
+                        .content(BODY.replace("\"sort\":1,",
+                                "\"sort\":1,\"organizer\":\"迪拜世贸中心\",\"cycle\":\"每年一届\",\"gallery\":[\"2026/11/a.png\",\"2026/11/b.png\"],")))
+                .andExpect(status().isOk());
+
+        ArgumentCaptor<ExhibitionDetailPo> saved = ArgumentCaptor.forClass(ExhibitionDetailPo.class);
+        verify(mapper).insert(saved.capture());
+        assertThat(saved.getValue().getOrganizer()).isEqualTo("迪拜世贸中心");
+        assertThat(saved.getValue().getCycle()).isEqualTo("每年一届");
+        assertThat(saved.getValue().getGallery()).containsExactly("2026/11/a.png", "2026/11/b.png");
+    }
+
+    @Test
+    void add_rejectsTooManyGalleryImages() throws Exception {
+        String gallery = "[" + String.join(",", java.util.Collections.nCopies(13, "\"a.png\"")) + "]";
+        mvc.perform(post("/exhibition/add").contentType(MediaType.APPLICATION_JSON)
+                        .content(BODY.replace("\"sort\":1,", "\"sort\":1,\"gallery\":" + gallery + ",")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.msg").value("展会图片最多 12 张"));
+        verify(mapper, never()).insert(any(ExhibitionDetailPo.class));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void consultants_matchContinentElseGeneral() throws Exception {
+        ExhibitionDetailPo dubai = new ExhibitionDetailPo();
+        dubai.setId(1);
+        dubai.setCountry(8);
+        when(mapper.selectById(1)).thenReturn(dubai);
+        // 已按 sort 排好：通用、欧洲、亚洲 ×3
+        when(consultantMapper.selectList(any(Wrapper.class))).thenReturn(List.of(
+                consultant(1, null), consultant(2, List.of("EU")), consultant(3, List.of("EU", "AS")),
+                consultant(4, List.of("AS")), consultant(5, List.of("AS"))));
+
+        mvc.perform(get("/exhibition/consultants/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(2))
+                .andExpect(jsonPath("$.data[0].id").value(3))
+                .andExpect(jsonPath("$.data[1].id").value(4));
+
+        // 大洲没有对应顾问：取通用顾问
+        GlobalAreaPo us = new GlobalAreaPo();
+        us.setId(9);
+        us.setContinentCode("NA");
+        when(globalAreaMapper.selectById(9)).thenReturn(us);
+        dubai.setCountry(9);
+        mvc.perform(get("/exhibition/consultants/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(1))
+                .andExpect(jsonPath("$.data[0].id").value(1));
+
+        mvc.perform(get("/exhibition/consultants/2")).andExpect(status().isNotFound());
+    }
+
+    private static ConsultantPo consultant(int id, List<String> continents) {
+        ConsultantPo po = new ConsultantPo();
+        po.setId(id);
+        po.setName("顾问" + id);
+        po.setContinents(continents);
+        return po;
     }
 
     @Test
@@ -287,6 +359,7 @@ class ExhibitionControllerTest {
         uae.setId(8);
         uae.setContinentName("亚洲");
         uae.setCountryName("阿联酋");
+        uae.setContinentCode("AS");
         uae.setExhibitionCount(3);
         uae.setUpcomingCount(1);
         when(mapper.selectCountryStats(LocalDate.now())).thenReturn(List.of(uae));
@@ -313,6 +386,7 @@ class ExhibitionControllerTest {
     void area_listsCountries() throws Exception {
         GlobalAreaPo uae = new GlobalAreaPo();
         uae.setCountryName("阿联酋");
+        uae.setContinentCode("AS");
         when(globalAreaMapper.selectList()).thenReturn(List.of(uae));
 
         mvc.perform(get("/exhibition/area"))

@@ -9,6 +9,8 @@ export interface Consultant {
   phone: string
   /** 微信号，可不填 */
   wechat: string | null
+  /** 负责大洲编码（如 EU），展会详情按展会所在大洲匹配；为空或 null 是通用顾问 */
+  continents: string[] | null
   /** 排序，小的在前 */
   sort: number
   createTime?: string

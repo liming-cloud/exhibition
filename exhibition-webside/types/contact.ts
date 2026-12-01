@@ -29,5 +29,7 @@ export interface Consultant {
     title: string
     phone: string
     wechat?: string
+    /** 负责大洲编码，空数组为通用顾问（#55） */
+    continents?: string[] | null
     sort: number
 }

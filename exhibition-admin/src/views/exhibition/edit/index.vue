@@ -44,6 +44,16 @@
           </ElFormItem>
         </ElCol>
         <ElCol :xs="24" :lg="12">
+          <ElFormItem label="主办单位" prop="organizer">
+            <ElInput v-model="form.organizer" maxlength="100" placeholder="选填，如：德国慕尼黑国际博览集团" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :xs="24" :lg="12">
+          <ElFormItem label="举办周期" prop="cycle">
+            <ElInput v-model="form.cycle" maxlength="50" placeholder="选填，如：每年一届、每两年一届" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :xs="24" :lg="12">
           <ElFormItem label="封面图" prop="coverUrl">
             <ImageUpload v-model="form.coverUrl" tip="选填，显示在官网展会详情页顶部；建议横图 16:9" />
           </ElFormItem>
@@ -63,8 +73,16 @@
           </ElFormItem>
         </ElCol>
         <ElCol :span="24">
-          <ElFormItem label="展会内容" prop="content">
-            <ArtWangEditor v-model="form.content" class="w-full" />
+          <ElFormItem label="展会简介" prop="content">
+            <div class="w-full">
+              <p class="form-tip mb-2">只写展会正文（简介、展品范围、往届回顾）；联系人和公司介绍不用写，官网详情页统一显示</p>
+              <ArtWangEditor v-model="form.content" class="w-full" />
+            </div>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24">
+          <ElFormItem label="展会图片" prop="gallery">
+            <GalleryUpload v-model="form.gallery" tip="选填，最多 12 张，拖动调整顺序；显示在官网展会详情正文下方" />
           </ElFormItem>
         </ElCol>
       </ElRow>
@@ -81,6 +99,7 @@
   import EditPage from '@/components/business/edit-page/index.vue'
   import CountrySelect from '@/components/business/country-select/index.vue'
   import ImageUpload from '@/components/business/image-upload/index.vue'
+  import GalleryUpload from '@/components/business/gallery-upload/index.vue'
 
   defineOptions({ name: 'ExhibitionEdit' })
 
@@ -95,7 +114,10 @@
     sort: 0,
     featured: false,
     coverUrl: null,
-    summary: null
+    summary: null,
+    organizer: null,
+    cycle: null,
+    gallery: []
   })
 
   /** 日期范围选择器与 startDate / endDate 双向绑定；单日展会开始、结束选同一天 */
@@ -115,7 +137,7 @@
     location: [{ required: true, message: '请输入举办地址', trigger: 'blur' }],
     content: [
       {
-        validator: (_r, value: string, cb) => cb(isBlankHtml(value) ? new Error('请填写展会内容') : undefined),
+        validator: (_r, value: string, cb) => cb(isBlankHtml(value) ? new Error('请填写展会简介') : undefined),
         trigger: 'change'
       }
     ]
@@ -139,7 +161,10 @@
       sort: f.sort,
       featured: f.featured,
       coverUrl: f.coverUrl,
-      summary: f.summary?.trim() || null
+      summary: f.summary?.trim() || null,
+      organizer: f.organizer?.trim() || null,
+      cycle: f.cycle?.trim() || null,
+      gallery: f.gallery?.length ? f.gallery : null
     })
   })
 </script>

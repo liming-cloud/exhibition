@@ -42,6 +42,12 @@ export interface Exhibition {
   coverUrl: string | null
   /** 一句话介绍，可不填 */
   summary: string | null
+  /** 主办单位，可不填 */
+  organizer: string | null
+  /** 举办周期，如「每年一届」，可不填 */
+  cycle: string | null
+  /** 展会图片（上传接口返回的相对路径），按显示顺序；旧展会为 null */
+  gallery: string[] | null
 }
 
 /** 展会查询参数 */

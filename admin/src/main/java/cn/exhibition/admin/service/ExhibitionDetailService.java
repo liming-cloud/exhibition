@@ -3,6 +3,7 @@ package cn.exhibition.admin.service;
 import cn.exhibition.admin.database.PageQuery;
 import cn.exhibition.admin.domain.dto.ExhibitionDto;
 import cn.exhibition.admin.domain.bo.ExhibitionBo;
+import cn.exhibition.admin.domain.entity.ConsultantPo;
 import cn.exhibition.admin.domain.entity.ExhibitionDetailPo;
 import cn.exhibition.admin.domain.vo.CountryStatVo;
 import cn.exhibition.admin.domain.vo.ExhibitionListVo;
@@ -27,6 +28,11 @@ public interface ExhibitionDetailService {
     void delete(Integer id);
 
     ExhibitionDetailPo findById(Integer id);
+
+    /**
+     * 展会所在大洲的顾问，没有则取通用顾问；展会不存在时抛 NotFoundException
+     */
+    List<ConsultantPo> consultants(Integer id);
 
     IPage<ExhibitionListVo> page(PageQuery pageQuery, ExhibitionBo exhibitionBo);
 

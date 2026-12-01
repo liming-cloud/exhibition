@@ -29,7 +29,7 @@
       <aside class="lg:order-2 lg:sticky lg:top-24 rounded-lg border border-neutral-200 bg-white p-5">
         <dl class="space-y-3 text-sm">
           <div v-for="item in facts" :key="item.label" class="flex gap-3">
-            <dt class="w-14 shrink-0 text-neutral-500">{{ item.label }}</dt>
+            <dt class="w-16 shrink-0 text-neutral-500">{{ item.label }}</dt>
             <dd class="min-w-0 text-neutral-900 break-words">{{ item.value }}</dd>
           </div>
         </dl>
@@ -52,7 +52,40 @@
           <RichContent :html="exhibition.content" />
         </section>
 
-        <!-- 负责顾问：sort 前 2 位（D6），接口无数据时隐藏 -->
+        <!-- 展会图片：缩略图网格，点开放大；旧展会没有时隐藏 -->
+        <section v-if="gallery.length">
+          <h2 class="mb-4 text-lg font-semibold text-neutral-900">展会图片</h2>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <el-image
+              v-for="(url, i) in gallery"
+              :key="url"
+              :src="url"
+              :alt="`${exhibition.name} 图片 ${i + 1}`"
+              :preview-src-list="gallery"
+              :initial-index="i"
+              fit="cover"
+              lazy
+              preview-teleported
+              class="aspect-[4/3] w-full rounded-lg bg-neutral-100 cursor-zoom-in"
+            />
+          </div>
+        </section>
+
+        <!-- 参展服务：全站统一文案（constants/site.ts），所有展会固定显示 -->
+        <section>
+          <h2 class="mb-4 text-lg font-semibold text-neutral-900">参展服务</h2>
+          <ul class="grid gap-4 sm:grid-cols-2">
+            <li v-for="s in exhibitionServices" :key="s.title" class="flex gap-3 rounded-lg bg-neutral-50 p-4">
+              <i class="fas text-primary-600 mt-1 w-5 text-center" :class="s.icon"></i>
+              <div class="min-w-0">
+                <p class="font-semibold text-neutral-900">{{ s.title }}</p>
+                <p class="mt-1 text-sm text-neutral-600 leading-relaxed">{{ s.desc }}</p>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <!-- 区域顾问：展会所在大洲的顾问前 2 位，没有则通用顾问；接口无数据时隐藏 -->
         <section v-if="consultants.length">
           <h2 class="mb-4 text-lg font-semibold text-neutral-900">负责顾问</h2>
           <div class="grid gap-4 sm:grid-cols-2">
@@ -104,6 +137,7 @@ import ConsultantCard from '~/components/common/ConsultantCard.vue'
 import RegistrationModal from '~/components/common/RegistrationModal.vue'
 import RichContent from '~/components/common/RichContent.vue'
 import DownloadLinks from '~/components/common/DownloadLinks.vue'
+import { exhibitionServices } from '~/constants/site'
 
 definePageMeta({ hideContactBar: true })
 
@@ -131,11 +165,11 @@ const { data: extra } = await useAsyncData(`exhibition-extra-${route.params.id}`
       .getList({ pageNum: 1, pageSize: RELATED_LIMIT + 1, upcoming: true, ...query })
       .catch(() => ({ rows: [] as Exhibition[] }))
   const [consultants, sameCountry, sameType] = await Promise.all([
-    api.contact.getConsultants(),
+    api.exhibition.getConsultants(e.id),
     fetchRelated({ country: e.country }),
     fetchRelated({ type: e.exhibitionType })
   ])
-  return { consultants: consultants.slice(0, 2), rows: [...sameCountry.rows, ...sameType.rows] }
+  return { consultants, rows: [...sameCountry.rows, ...sameType.rows] }
 })
 const consultants = computed(() => extra.value?.consultants ?? [])
 
@@ -148,9 +182,12 @@ const facts = computed(() => {
     { label: '时间', value: exhibitionDates(e) },
     { label: '国家', value: e.countryName },
     { label: '场馆', value: e.location },
-    { label: '行业', value: typeLabel.value }
+    { label: '行业', value: typeLabel.value },
+    { label: '主办单位', value: e.organizer },
+    { label: '举办周期', value: e.cycle }
   ].filter(f => f.value)
 })
+const gallery = computed(() => (exhibition.value?.gallery ?? []).map(fileUrl))
 
 // 两组合并去重，按开始日期升序，最多 4 条
 const related = computed(() => {

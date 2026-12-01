@@ -3,6 +3,7 @@ package cn.exhibition.admin.service.impl;
 import cn.exhibition.admin.database.PageQuery;
 import cn.exhibition.admin.domain.bo.ExhibitionBo;
 import cn.exhibition.admin.domain.dto.ExhibitionDto;
+import cn.exhibition.admin.domain.entity.ConsultantPo;
 import cn.exhibition.admin.domain.entity.ExhibitionDetailPo;
 import cn.exhibition.admin.domain.entity.GlobalAreaPo;
 import cn.exhibition.admin.domain.vo.CountryStatVo;
@@ -11,6 +12,7 @@ import cn.exhibition.admin.exception.NotFoundException;
 import cn.exhibition.admin.exception.ServiceException;
 import cn.exhibition.admin.mapper.ExhibitionDetailMapper;
 import cn.exhibition.admin.mapper.GlobalAreaMapper;
+import cn.exhibition.admin.service.ConsultantService;
 import cn.exhibition.admin.service.ExhibitionDetailService;
 import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -32,6 +34,7 @@ public class ExhibitionDetailServiceImpl implements ExhibitionDetailService {
 
     private final ExhibitionDetailMapper exhibitionDetailMapper;
     private final GlobalAreaMapper globalAreaMapper;
+    private final ConsultantService consultantService;
 
     @Override
     public void add(ExhibitionDto dto) {
@@ -74,6 +77,12 @@ public class ExhibitionDetailServiceImpl implements ExhibitionDetailService {
             throw new NotFoundException(NOT_FOUND);
         }
         return exhibitionDetailPo;
+    }
+
+    @Override
+    public List<ConsultantPo> consultants(Integer id) {
+        GlobalAreaPo area = globalAreaMapper.selectById(findById(id).getCountry());
+        return consultantService.forContinent(area == null ? null : area.getContinentCode());
     }
 
     @Override

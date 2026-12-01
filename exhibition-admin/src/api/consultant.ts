@@ -11,7 +11,7 @@ export function listConsultant() {
 }
 
 /** 顾问表单字段（新增、修改只提交这些） */
-export type ConsultantForm = Pick<Consultant, 'name' | 'title' | 'phone' | 'wechat' | 'sort'>
+export type ConsultantForm = Pick<Consultant, 'name' | 'title' | 'phone' | 'wechat' | 'continents' | 'sort'>
 
 /** 新增顾问 */
 export function addConsultant(data: ConsultantForm) {
