@@ -26,7 +26,7 @@
               class="slide-text text-xs sm:text-sm tracking-[0.2em] text-white/70"
               style="--d: 0ms"
             >
-              {{ site.name }} · 境外展会组展与参展服务
+              {{ site.name }} · 一站式海外参展服务商
             </p>
             <p
               class="slide-text mt-3 text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight text-white line-clamp-2 text-balance"
@@ -91,7 +91,7 @@
     <!-- 后台还没有启用的轮播图时，显示公司标语，不出现空白 -->
     <div v-else class="h-full bg-gradient-to-br from-primary-800 to-primary-600 flex items-center">
       <div class="container text-white">
-        <p class="text-2xl sm:text-4xl font-bold">专注境外展会组展与参展服务</p>
+        <p class="text-2xl sm:text-4xl font-bold">一站式海外参展服务商</p>
         <p class="mt-3 text-white/80">一站式出展服务，助力企业开拓国际市场</p>
       </div>
     </div>

@@ -88,7 +88,7 @@ const exhibitionRows: [string, string, string, string, string, string, boolean][
     '2026-10-13',
     '2026-10-16',
     'ENERGY',
-    false
+    true
   ],
   [
     '意大利米兰国际电梯及电梯配件展览会 Elevator Expo Milano',
@@ -97,7 +97,7 @@ const exhibitionRows: [string, string, string, string, string, string, boolean][
     '2026-03-17',
     '2026-03-19',
     'ELEVATOR',
-    false
+    true
   ],
   [
     '意大利维罗纳国际新能源与储能技术展览会（含氢能、光伏、电池及充电基础设施专区）',
@@ -106,7 +106,7 @@ const exhibitionRows: [string, string, string, string, string, string, boolean][
     '2027-03-09',
     '2027-03-11',
     'ENERGY',
-    false
+    true
   ],
   [
     '西班牙马德里国际能源与环境展览会 GENERA',
@@ -115,7 +115,7 @@ const exhibitionRows: [string, string, string, string, string, string, boolean][
     '2027-02-23',
     '2027-02-25',
     'ENERGY',
-    false
+    true
   ],
   [
     '英国伯明翰国际医疗及健康产业博览会',
@@ -124,7 +124,7 @@ const exhibitionRows: [string, string, string, string, string, string, boolean][
     '2026-05-12',
     '2026-05-14',
     'MEDICAL',
-    false
+    true
   ],
   [
     '俄罗斯莫斯科国际电力及电工设备展览会',

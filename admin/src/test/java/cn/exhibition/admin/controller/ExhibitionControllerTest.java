@@ -31,6 +31,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -190,7 +191,7 @@ class ExhibitionControllerTest {
         row.setFeatured(true);
         row.setCoverUrl("2026/11/a.png");
         row.setSummary("中东最大能源展");
-        when(mapper.selectFeatured(any(LocalDate.class))).thenReturn(List.of(row));
+        when(mapper.selectFeatured(any(LocalDate.class), eq(false))).thenReturn(List.of(row));
 
         mvc.perform(get("/exhibition/featured"))
                 .andExpect(status().isOk())
@@ -200,8 +201,19 @@ class ExhibitionControllerTest {
                 .andExpect(jsonPath("$.data[0].summary").value("中东最大能源展"))
                 .andExpect(jsonPath("$.data[0].content").doesNotExist());
 
-        // 用今天判断是否结束
-        verify(mapper).selectFeatured(LocalDate.now());
+        // 用今天判断是否结束；默认只要未结束的
+        verify(mapper).selectFeatured(LocalDate.now(), false);
+    }
+
+    @Test
+    void featured_includeEnded_passesFlagToMapper() throws Exception {
+        when(mapper.selectFeatured(any(LocalDate.class), eq(true))).thenReturn(List.of());
+
+        mvc.perform(get("/exhibition/featured").param("includeEnded", "true"))
+                .andExpect(status().isOk());
+
+        // 首页重点展会：已结束的主推展会也要
+        verify(mapper).selectFeatured(LocalDate.now(), true);
     }
 
     @Test

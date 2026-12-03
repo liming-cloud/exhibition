@@ -85,14 +85,25 @@ export const mockApi = (path: string, query: Record<string, any>) => {
   }
   if (path === '/exhibition/years')
     return ok([...new Set(exhibitions.map(item => Number(item.startDate.slice(0, 4))))].sort((a, b) => a - b))
-  // 未结束的主推展会，按 sort、id
+  // 与后端一致：主推展会，includeEnded 时含已结束；未结束的按开始日期升序在前，已结束的按开始日期降序；封面为空取图集第一张
   if (path === '/exhibition/featured') {
     const t = today()
+    const includeEnded = String(query.includeEnded) === 'true'
+    const ended = (item: (typeof exhibitions)[number]) => item.endDate < t
     return ok(
       exhibitions
-        .filter(item => item.featured && item.endDate >= t)
-        .sort((a, b) => a.sort - b.sort || a.id - b.id)
-        .map(withoutContent)
+        .filter(item => item.featured && (includeEnded || !ended(item)))
+        .sort((a, b) =>
+          ended(a) !== ended(b)
+            ? Number(ended(a)) - Number(ended(b))
+            : ended(a)
+              ? b.startDate.localeCompare(a.startDate)
+              : a.startDate.localeCompare(b.startDate) || a.id - b.id
+        )
+        .map(item => ({
+          ...withoutContent(item),
+          coverUrl: item.coverUrl || item.gallery?.[0] || null
+        }))
     )
   }
   if (path.startsWith('/exhibition/detail/')) return detail(exhibitions)

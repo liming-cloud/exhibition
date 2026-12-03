@@ -91,8 +91,8 @@ public class ExhibitionDetailServiceImpl implements ExhibitionDetailService {
     }
 
     @Override
-    public List<ExhibitionListVo> featured() {
-        return exhibitionDetailMapper.selectFeatured(LocalDate.now());
+    public List<ExhibitionListVo> featured(boolean includeEnded) {
+        return exhibitionDetailMapper.selectFeatured(LocalDate.now(), includeEnded);
     }
 
     @Override
