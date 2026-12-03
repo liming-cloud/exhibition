@@ -39,7 +39,7 @@ public interface ExhibitionDetailService {
     /**
      * 未结束的主推展会
      */
-    List<ExhibitionListVo> featured();
+    List<ExhibitionListVo> featured(boolean includeEnded);
 
     List<CountryStatVo> countryStats();
 

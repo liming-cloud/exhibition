@@ -1,9 +1,25 @@
 <template>
   <div>
-    <!-- 1 通栏轮播（R2） -->
+    <!-- 1 通栏轮播（R2），后台可配链接 -->
     <HomeCarousel />
 
-    <!-- 2 全球展会分布 + 3 展会项目（R5）：共用同一份展会数据，点地图或国家标签都会筛选下方列表 -->
+    <!-- 2 重点及热门展会（#71）：后台勾选「主推」的展会，方块卡片 -->
+    <section class="py-12 md:py-16">
+      <div class="container">
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+          <div>
+            <p class="section-eyebrow">Featured Exhibitions</p>
+            <h2 class="section-title">重点及热门展会</h2>
+          </div>
+          <NuxtLink to="/exhibitions" class="text-sm text-primary-600 hover:text-primary-700">
+            查看全部展会<i class="fas fa-arrow-right ml-1 text-xs"></i>
+          </NuxtLink>
+        </div>
+        <HomeFeatured :items="featured" />
+      </div>
+    </section>
+
+    <!-- 3 地图搜索：全球展会分布 + 国家标签，点地图或国家标签显示该国展会 -->
     <section class="py-12 md:py-16 bg-neutral-50">
       <div class="container">
         <div class="flex flex-wrap items-end justify-between gap-6">
@@ -51,7 +67,7 @@
       </div>
     </section>
 
-    <!-- 4 我们的服务（R3）：放在最后，紧凑一行 -->
+    <!-- 4 我们的服务（R3） -->
     <section class="py-12">
       <div class="container">
         <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
@@ -64,9 +80,16 @@
           </NuxtLink>
         </div>
         <HomeServices />
+      </div>
+    </section>
 
-        <!-- 5 咨询条 -->
-        <ConsultBar class="mt-12" title="不知道选哪个展？" desc="告诉我们您的行业和目标市场，顾问免费为您推荐" />
+    <!-- 5 联系方式（#71） -->
+    <section class="py-12 md:py-16 bg-neutral-50">
+      <div class="container">
+        <p class="section-eyebrow">Contact Us</p>
+        <h2 class="section-title">联系方式</h2>
+        <p class="section-desc mb-6">告诉我们您的行业和目标市场，顾问免费为您推荐合适的展会</p>
+        <HomeContact />
       </div>
     </section>
   </div>
@@ -77,12 +100,20 @@ import HomeCarousel from '~/components/home/HomeCarousel.vue'
 import HomeServices from '~/components/home/HomeServices.vue'
 import HomeExhibitionBoard from '~/components/home/HomeExhibitionBoard.vue'
 import WorldMap from '~/components/home/WorldMap.vue'
-import ConsultBar from '~/components/common/ConsultBar.vue'
+import HomeFeatured from '~/components/home/HomeFeatured.vue'
+import HomeContact from '~/components/home/HomeContact.vue'
 import CountUp from '~/components/common/CountUp.vue'
 
 const api = useApi()
-// 首页只放 6 个展会，其余点「查看更多」进展会列表
+// 选中国家后列出该国 6 个展会，其余点「查看更多」进展会列表
 const HOME_UPCOMING_LIMIT = 6
+// 重点及热门展会最多 10 个（两行）
+const HOME_FEATURED_LIMIT = 10
+
+const { data: featuredData } = await useAsyncData('home-featured', () =>
+  api.exhibition.getFeatured(true)
+)
+const featured = computed(() => (featuredData.value ?? []).slice(0, HOME_FEATURED_LIMIT))
 
 // 有展会的国家及数量：地图、国家标签、信任数字共用
 const { data: countryData } = await useAsyncData('home-countries', () => api.exhibition.getCountries())
@@ -92,16 +123,18 @@ const stats = computed(() => exhibitionStats(countries.value))
 
 const selectedCountry = ref<number | null>(null)
 
-// 即将开始的展会：选中国家后重新查
+// 选中国家的即将开始展会：没选国家时不查
 const { data: upcomingData } = await useAsyncData(
   'home-upcoming',
   () =>
-    api.exhibition.getList({
-      pageNum: 1,
-      pageSize: HOME_UPCOMING_LIMIT,
-      upcoming: true,
-      country: selectedCountry.value ?? undefined
-    }),
+    selectedCountry.value === null
+      ? null
+      : api.exhibition.getList({
+          pageNum: 1,
+          pageSize: HOME_UPCOMING_LIMIT,
+          upcoming: true,
+          country: selectedCountry.value
+        }),
   { watch: [selectedCountry] }
 )
 const upcoming = computed(() => upcomingData.value?.rows ?? [])
@@ -118,6 +151,6 @@ const selectFromMap = (countryId: number) => {
 
 useSeoMeta({
   description: () =>
-    `雅博展览专注境外展会组展与参展服务，覆盖 ${stats.value[0].value} 个国家的能源、电梯、医疗等行业展会，提供展位预订、展台搭建、签证行程与补贴申请一站式服务`
+    `雅博展览是一站式海外参展服务商，覆盖 ${stats.value[0].value} 个国家的能源、电梯、医疗等行业展会，提供展位预订、展台搭建、签证行程与补贴申请一站式服务`
 })
 </script>

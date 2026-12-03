@@ -23,9 +23,11 @@ public interface ExhibitionDetailMapper extends BaseMapperPlus<ExhibitionDetailP
     IPage<ExhibitionListVo> selectListPage(IPage<ExhibitionListVo> page, @Param("q") ExhibitionBo query, @Param("today") LocalDate today);
 
     /**
-     * 未结束的主推展会，按 sort、id 升序
+     * 主推展会，封面为空时取图集第一张。未结束的按开始日期升序在前，已结束的按开始日期降序在后
+     *
+     * @param includeEnded 是否包含已结束的
      */
-    List<ExhibitionListVo> selectFeatured(@Param("today") LocalDate today);
+    List<ExhibitionListVo> selectFeatured(@Param("today") LocalDate today, @Param("includeEnded") boolean includeEnded);
 
     /**
      * 有展会的国家，带展会总数和未结束数，按国家 id 排序

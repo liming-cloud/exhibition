@@ -51,10 +51,15 @@
   </select>
 
   <select id="selectFeatured" resultType="cn.exhibition.admin.domain.vo.ExhibitionListVo">
-    SELECT <include refid="List_Column_List" />
+    SELECT e.id, e.`name`, e.`location`, e.start_date, e.end_date, e.sort, e.country, e.country_name, e.exhibition_type,
+           e.featured, COALESCE(NULLIF(e.cover_url, ''), JSON_UNQUOTE(JSON_EXTRACT(e.gallery, '$[0]'))) AS cover_url,
+           e.summary, e.create_time
     FROM exhibition_detail e
-    WHERE e.featured = 1 AND e.end_date &gt;= #{today}
-    ORDER BY e.sort, e.id
+    WHERE e.featured = 1
+    <if test="!includeEnded">AND e.end_date &gt;= #{today}</if>
+    ORDER BY e.end_date &gt;= #{today} DESC,
+             CASE WHEN e.end_date &gt;= #{today} THEN e.start_date END,
+             e.start_date DESC, e.sort, e.id
   </select>
 
   <select id="selectCountryStats" resultType="cn.exhibition.admin.domain.vo.CountryStatVo">

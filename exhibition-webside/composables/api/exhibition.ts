@@ -39,6 +39,17 @@ export const useExhibitionApi = () => {
     },
 
     /**
+     * 主推展会（首页重点及热门展会）：includeEnded 时含已结束的，未结束的在前；封面为空时后端已回退图集第一张
+     */
+    getFeatured: async (includeEnded = false) => {
+      const res = await useHttp<ApiResponse<Exhibition[]>>('/exhibition/featured', {
+        method: 'GET',
+        params: { includeEnded }
+      })
+      return res.data ?? []
+    },
+
+    /**
      * 有展会的国家及展会数量
      */
     getCountries: async () => {

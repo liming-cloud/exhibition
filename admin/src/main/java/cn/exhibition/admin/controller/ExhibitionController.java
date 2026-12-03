@@ -77,12 +77,12 @@ public class ExhibitionController {
     }
 
     /**
-     * 未结束的主推展会，按 sort 排序
+     * 主推展会：默认只要未结束的；includeEnded=true 时含已结束（首页重点展会），未结束的在前
      */
     @PublicApi
     @GetMapping("/featured")
-    public R<List<ExhibitionListVo>> featured() {
-        return R.ok(exhibitionService.featured());
+    public R<List<ExhibitionListVo>> featured(@RequestParam(defaultValue = "false") boolean includeEnded) {
+        return R.ok(exhibitionService.featured(includeEnded));
     }
 
     @PublicApi
