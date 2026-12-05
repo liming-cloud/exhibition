@@ -20,7 +20,7 @@ export function getExhibition(id: number) {
 }
 
 /** 展会表单字段（新增、修改只提交这些） */
-export type ExhibitionForm = Pick<Exhibition, 'name' | 'exhibitionType' | 'content' | 'location' | 'startDate' | 'endDate' | 'country' | 'sort' | 'featured' | 'coverUrl' | 'summary' | 'organizer' | 'cycle' | 'gallery'>
+export type ExhibitionForm = Pick<Exhibition, 'name' | 'exhibitionType' | 'content' | 'location' | 'startDate' | 'endDate' | 'country' | 'sort' | 'featured' | 'coverUrl' | 'logoUrl' | 'summary' | 'organizer' | 'cycle' | 'gallery'>
 
 /** 新增展会 */
 export function addExhibition(data: ExhibitionForm) {

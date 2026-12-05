@@ -93,6 +93,7 @@ class ExhibitionControllerTest {
         verify(mapper).insert(saved.capture());
         assertThat(saved.getValue().getFeatured()).isFalse();
         assertThat(saved.getValue().getCoverUrl()).isNull();
+        assertThat(saved.getValue().getLogoUrl()).isNull();
         assertThat(saved.getValue().getSummary()).isNull();
     }
 
@@ -100,13 +101,15 @@ class ExhibitionControllerTest {
     void add_savesFeaturedCoverAndSummary() throws Exception {
         mvc.perform(post("/exhibition/add").contentType(MediaType.APPLICATION_JSON)
                         .content(BODY.replace("\"sort\":1,",
-                                "\"sort\":1,\"featured\":true,\"coverUrl\":\"2026/11/a.png\",\"summary\":\"中东最大能源展\",")))
+                                "\"sort\":1,\"featured\":true,\"coverUrl\":\"2026/11/a.png\",\"logoUrl\":\"2026/11/logo.png\","
+                                        + "\"summary\":\"中东最大能源展\",")))
                 .andExpect(status().isOk());
 
         ArgumentCaptor<ExhibitionDetailPo> saved = ArgumentCaptor.forClass(ExhibitionDetailPo.class);
         verify(mapper).insert(saved.capture());
         assertThat(saved.getValue().getFeatured()).isTrue();
         assertThat(saved.getValue().getCoverUrl()).isEqualTo("2026/11/a.png");
+        assertThat(saved.getValue().getLogoUrl()).isEqualTo("2026/11/logo.png");
         assertThat(saved.getValue().getSummary()).isEqualTo("中东最大能源展");
     }
 
@@ -172,6 +175,14 @@ class ExhibitionControllerTest {
         po.setName("顾问" + id);
         po.setContinents(continents);
         return po;
+    }
+
+    @Test
+    void add_rejectsLongLogoUrl() throws Exception {
+        mvc.perform(post("/exhibition/add").contentType(MediaType.APPLICATION_JSON)
+                        .content(BODY.replace("\"sort\":1,", "\"sort\":1,\"logoUrl\":\"" + "a".repeat(256) + "\",")))
+                .andExpect(status().isBadRequest());
+        verify(mapper, never()).insert(any(ExhibitionDetailPo.class));
     }
 
     @Test
@@ -311,6 +322,7 @@ class ExhibitionControllerTest {
         row.setName("迪拜能源展");
         row.setStartDate(LocalDate.of(2026, 3, 1));
         row.setExhibitionType(ExhibitionType.ENERGY);
+        row.setLogoUrl("2026/11/logo.png");
         ArgumentCaptor<Page<ExhibitionListVo>> page = (ArgumentCaptor) ArgumentCaptor.forClass(Page.class);
         ArgumentCaptor<ExhibitionBo> query = ArgumentCaptor.forClass(ExhibitionBo.class);
         ArgumentCaptor<LocalDate> today = ArgumentCaptor.forClass(LocalDate.class);
@@ -327,6 +339,7 @@ class ExhibitionControllerTest {
                 .andExpect(jsonPath("$.rows[0].name").value("迪拜能源展"))
                 .andExpect(jsonPath("$.rows[0].startDate").value("2026-03-01"))
                 .andExpect(jsonPath("$.rows[0].exhibitionType").value("ENERGY"))
+                .andExpect(jsonPath("$.rows[0].logoUrl").value("2026/11/logo.png"))
                 .andExpect(jsonPath("$.rows[0].content").doesNotExist());
 
         assertThat(page.getValue().getSize()).isEqualTo(100);

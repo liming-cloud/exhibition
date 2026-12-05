@@ -54,6 +54,9 @@ public class ExhibitionDto {
     @Size(max = 255, message = "封面图地址过长")
     private String coverUrl;
 
+    @Size(max = 255, message = "Logo 地址过长")
+    private String logoUrl;
+
     @Size(max = 200, message = "一句话介绍不能超过 200 个字")
     private String summary;
 

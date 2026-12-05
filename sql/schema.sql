@@ -93,6 +93,7 @@ CREATE TABLE IF NOT EXISTS `exhibition_detail` (
   `exhibition_type` varchar(10) NOT NULL DEFAULT 'ENERGY' COMMENT '''展会类型：能源展/电梯展/医疗展''',
   `featured` tinyint(1) NOT NULL DEFAULT 0 COMMENT '主推展会',
   `cover_url` varchar(255) DEFAULT NULL COMMENT '封面图',
+  `logo_url` varchar(255) DEFAULT NULL COMMENT '展会 Logo',
   `summary` varchar(200) DEFAULT NULL COMMENT '一句话介绍',
   `organizer` varchar(100) DEFAULT NULL COMMENT '主办单位',
   `cycle` varchar(50) DEFAULT NULL COMMENT '举办周期，如「每年一届」',

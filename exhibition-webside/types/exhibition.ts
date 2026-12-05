@@ -27,6 +27,7 @@ export interface Exhibition {
   createTime?: string
   featured?: boolean // 主推展会：未结束的在列表里排最前（#5）
   coverUrl?: string | null // 封面图，后台可不填（#5）
+  logoUrl?: string | null // 展会 Logo，显示在展会列表左侧，后台可不填（#73）
   summary?: string | null // 一句话简介，后台可不填（#5）
   organizer?: string | null // 主办单位，只有详情接口返回，可不填（#55）
   cycle?: string | null // 举办周期，如「每年一届」，可不填（#55）
