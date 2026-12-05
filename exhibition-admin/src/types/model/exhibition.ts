@@ -40,6 +40,8 @@ export interface Exhibition {
   featured: boolean
   /** 封面图（上传接口返回的相对路径），可不填 */
   coverUrl: string | null
+  /** 展会 Logo（上传接口返回的相对路径），显示在官网展会列表左侧，可不填（#73） */
+  logoUrl: string | null
   /** 一句话介绍，可不填 */
   summary: string | null
   /** 主办单位，可不填 */

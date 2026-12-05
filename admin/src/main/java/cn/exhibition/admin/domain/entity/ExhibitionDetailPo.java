@@ -85,6 +85,12 @@ public class ExhibitionDetailPo {
     private String coverUrl;
 
     /**
+     * 展会 Logo，上传接口返回的相对路径，显示在官网展会列表左侧；修改时传空会清空（#73）
+     */
+    @TableField(value = "logo_url", updateStrategy = FieldStrategy.ALWAYS)
+    private String logoUrl;
+
+    /**
      * 一句话介绍；修改时传空会清空
      */
     @TableField(value = "summary", updateStrategy = FieldStrategy.ALWAYS)

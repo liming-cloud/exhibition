@@ -35,6 +35,8 @@ public class ExhibitionListVo {
 
     private String coverUrl;
 
+    private String logoUrl;
+
     private String summary;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")

@@ -16,19 +16,20 @@
     <result column="exhibition_type" jdbcType="VARCHAR" property="exhibitionType" />
     <result column="featured" jdbcType="BOOLEAN" property="featured" />
     <result column="cover_url" jdbcType="VARCHAR" property="coverUrl" />
+    <result column="logo_url" jdbcType="VARCHAR" property="logoUrl" />
     <result column="summary" jdbcType="VARCHAR" property="summary" />
     <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
     <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
   </resultMap>
   <sql id="Base_Column_List">
     <!--@mbg.generated-->
-    id, `name`, `location`, start_date, end_date, sort, content, country, country_name, exhibition_type, featured, cover_url, summary, create_time, update_time
+    id, `name`, `location`, start_date, end_date, sort, content, country, country_name, exhibition_type, featured, cover_url, logo_url, summary, create_time, update_time
   </sql>
 
   <!-- 列表项字段，不含正文 -->
   <sql id="List_Column_List">
     e.id, e.`name`, e.`location`, e.start_date, e.end_date, e.sort, e.country, e.country_name, e.exhibition_type,
-    e.featured, e.cover_url, e.summary, e.create_time
+    e.featured, e.cover_url, e.logo_url, e.summary, e.create_time
   </sql>
 
   <select id="selectListPage" resultType="cn.exhibition.admin.domain.vo.ExhibitionListVo">
@@ -53,7 +54,7 @@
   <select id="selectFeatured" resultType="cn.exhibition.admin.domain.vo.ExhibitionListVo">
     SELECT e.id, e.`name`, e.`location`, e.start_date, e.end_date, e.sort, e.country, e.country_name, e.exhibition_type,
            e.featured, COALESCE(NULLIF(e.cover_url, ''), JSON_UNQUOTE(JSON_EXTRACT(e.gallery, '$[0]'))) AS cover_url,
-           e.summary, e.create_time
+           e.logo_url, e.summary, e.create_time
     FROM exhibition_detail e
     WHERE e.featured = 1
     <if test="!includeEnded">AND e.end_date &gt;= #{today}</if>

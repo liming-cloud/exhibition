@@ -68,7 +68,7 @@
             :muted="!isUpcoming(e)"
           >
             <template #leading>
-              <DateBlock :date="exhibitionStart(e)" :muted="!isUpcoming(e)" />
+              <ExhibitionLogo :exhibition="e" />
             </template>
             <template #badge>
               <span v-if="e.featured" class="tag tag-accent h-5 mr-1.5 align-[2px]">主推</span>
@@ -79,6 +79,15 @@
               <template v-if="ExhibitionTypeMap[e.exhibitionType]">
                 <span class="mx-1.5 text-neutral-300">|</span>{{ ExhibitionTypeMap[e.exhibitionType] }}
               </template>
+            </p>
+            <!-- 日期内不断行，窄屏只在「至」处换行 -->
+            <p>
+              <i class="far fa-calendar-alt mr-1 text-neutral-400"></i>时间：<span class="whitespace-nowrap">{{
+                e.startDate
+              }}</span
+              ><template v-if="e.endDate !== e.startDate">
+                至 <span class="whitespace-nowrap">{{ e.endDate }}</span></template
+              >
             </p>
             <template #actions>
               <NuxtLink :to="`/exhibitions/${e.id}`" class="btn btn-ghost h-9 px-3">详情</NuxtLink>
@@ -115,7 +124,7 @@ import { ExhibitionTypeMap } from '~/types/exhibition'
 import PageBanner from '~/components/common/PageBanner.vue'
 import FilterBar, { type FilterTag } from '~/components/common/FilterBar.vue'
 import ListRow from '~/components/common/ListRow.vue'
-import DateBlock from '~/components/common/DateBlock.vue'
+import ExhibitionLogo from '~/components/common/ExhibitionLogo.vue'
 import EmptyState from '~/components/common/EmptyState.vue'
 import AppPagination from '~/components/common/AppPagination.vue'
 import ConsultBar from '~/components/common/ConsultBar.vue'

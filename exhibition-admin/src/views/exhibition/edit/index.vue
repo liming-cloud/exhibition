@@ -65,6 +65,11 @@
             <ImageUpload v-model="form.coverUrl" tip="选填，显示在官网展会详情页顶部，建议横图 16:9；不传时用展会图片第一张" />
           </ElFormItem>
         </ElCol>
+        <ElCol :span="24">
+          <ElFormItem label="展会 Logo" prop="logoUrl">
+            <ImageUpload v-model="form.logoUrl" width="135px" height="135px" tip="选填，显示在官网展会列表左侧，建议方形、白底或透明底；不传时用封面图" />
+          </ElFormItem>
+        </ElCol>
         <ElCol :xs="24" :lg="12">
           <ElFormItem label="主办单位" prop="organizer">
             <ElInput v-model="form.organizer" maxlength="100" placeholder="选填，如：德国慕尼黑国际博览集团" />
@@ -117,6 +122,7 @@
     sort: 0,
     featured: false,
     coverUrl: null,
+    logoUrl: null,
     summary: null,
     organizer: null,
     cycle: null,
@@ -164,6 +170,7 @@
       sort: f.sort,
       featured: f.featured,
       coverUrl: f.coverUrl,
+      logoUrl: f.logoUrl,
       summary: f.summary?.trim() || null,
       organizer: f.organizer?.trim() || null,
       cycle: f.cycle?.trim() || null,
