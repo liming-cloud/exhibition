@@ -88,8 +88,9 @@ const phones = computed(() => info.value?.phone?.filter(Boolean) ?? [])
 const consultants = computed(() => consultantList.value ?? [])
 const mapHref = computed(() => `https://uri.amap.com/search?keyword=${encodeURIComponent(info.value?.address ?? '')}`)
 
-useSeoMeta({
+usePageSeo({
   title: '联系我们',
+  path: '/contact',
   description: () =>
     `雅博展览联系方式：${[phones.value[0], info.value?.address].filter(Boolean).join('，')}。电话、微信直接联系展会顾问`
 })

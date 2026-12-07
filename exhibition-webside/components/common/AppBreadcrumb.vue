@@ -31,4 +31,25 @@ export interface Crumb {
 
 const props = defineProps<{ items: Crumb[]; inverse?: boolean }>()
 const hoverClass = computed(() => (props.inverse ? 'hover:text-white' : 'hover:text-primary-700'))
+const route = useRoute()
+const toAbs = useAbsoluteUrl()
+
+useJsonLd('breadcrumb', () => ({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: '首页',
+      item: toAbs('/')
+    },
+    ...props.items.map((item, i) => ({
+      '@type': 'ListItem',
+      position: i + 2,
+      name: item.name,
+      item: toAbs(item.to ?? route.path)
+    }))
+  ]
+}))
 </script>

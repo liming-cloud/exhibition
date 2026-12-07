@@ -115,8 +115,10 @@ const clear = () => {
 const listRef = ref<HTMLElement>()
 watch(page, () => listRef.value?.scrollIntoView({ behavior: 'smooth' }))
 
-useSeoMeta({
+usePageSeo({
   title: '市场简讯',
-  description: '雅博展览市场简讯：海外市场动态、展会资讯与参展攻略'
+  path: '/news',
+  description: '雅博展览市场简讯：海外市场动态、展会资讯与参展攻略',
+  noindex: () => !!applied.value
 })
 </script>

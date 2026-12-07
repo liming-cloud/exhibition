@@ -1,5 +1,6 @@
 <template>
   <div>
+    <h1 class="sr-only">雅博展览（TOPEXPO）- 专注国际能源展、电梯展、医疗展一站式海外参展服务商</h1>
     <!-- 1 通栏轮播（R2），后台可配链接 -->
     <HomeCarousel />
 
@@ -83,7 +84,25 @@
       </div>
     </section>
 
-    <!-- 5 联系方式（#71） -->
+    <!-- 5 常见问题（FAQ，面向用户与 AI 检索直出） -->
+    <section class="py-12">
+      <div class="container">
+        <p class="section-eyebrow">FAQ</p>
+        <h2 class="section-title">海外参展常见问题</h2>
+        <p class="section-desc mb-6">关于海外展会选展、展位预订、一站式出展服务与参展补贴的常见解答</p>
+        <div class="divide-y divide-neutral-200 rounded-lg border border-neutral-200 bg-white">
+          <details v-for="(item, idx) in homeFaqs" :key="item.question" :open="idx === 0" class="group p-5">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-neutral-900">
+              <span>{{ item.question }}</span>
+              <i class="fas fa-chevron-down text-xs text-neutral-400 transition-transform group-open:rotate-180"></i>
+            </summary>
+            <p class="mt-3 text-sm leading-relaxed text-neutral-600">{{ item.answer }}</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 联系方式（#71） -->
     <section class="py-12 md:py-16 bg-neutral-50">
       <div class="container">
         <p class="section-eyebrow">Contact Us</p>
@@ -103,6 +122,7 @@ import WorldMap from '~/components/home/WorldMap.vue'
 import HomeFeatured from '~/components/home/HomeFeatured.vue'
 import HomeContact from '~/components/home/HomeContact.vue'
 import CountUp from '~/components/common/CountUp.vue'
+import { homeFaqs } from '~/constants/site'
 
 const api = useApi()
 // 选中国家后列出该国 6 个展会，其余点「查看更多」进展会列表
@@ -149,8 +169,22 @@ const selectFromMap = (countryId: number) => {
   boardRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
-useSeoMeta({
+usePageSeo({
+  path: '/',
   description: () =>
     `雅博展览是一站式海外参展服务商，覆盖 ${stats.value[0].value} 个国家的能源、电梯、医疗等行业展会，提供展位预订、展台搭建、签证行程与补贴申请一站式服务`
+})
+
+useJsonLd('home-faq', {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: homeFaqs.map(item => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer
+    }
+  }))
 })
 </script>
