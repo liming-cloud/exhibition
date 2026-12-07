@@ -56,8 +56,9 @@ const total = computed(() => data.value?.total ?? 0)
 const listRef = ref<HTMLElement>()
 watch(page, () => listRef.value?.scrollIntoView({ behavior: 'smooth' }))
 
-useSeoMeta({
+usePageSeo({
   title: '成功案例',
+  path: '/cases',
   description: '雅博展览带团参加海外展会的成功案例与现场照片'
 })
 </script>

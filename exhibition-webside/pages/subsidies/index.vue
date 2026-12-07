@@ -90,8 +90,10 @@ const clear = () => {
 const listRef = ref<HTMLElement>()
 watch(page, () => listRef.value?.scrollIntoView({ behavior: 'smooth' }))
 
-useSeoMeta({
+usePageSeo({
   title: '补贴政策',
-  description: '出国参展补贴政策汇总：申报时间、补贴额度与申报材料，顾问免费帮您评估'
+  path: '/subsidies',
+  description: '出国参展补贴政策汇总：申报时间、补贴额度与申报材料，顾问免费帮您评估',
+  noindex: () => !!applied.value
 })
 </script>

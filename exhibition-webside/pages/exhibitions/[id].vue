@@ -187,8 +187,8 @@ const facts = computed(() => {
     { label: '举办周期', value: e.cycle }
   ].filter(f => f.value)
 })
-const gallery = computed(() => (exhibition.value?.gallery ?? []).map(fileUrl))
-const cover = computed(() => (exhibition.value?.coverUrl ? fileUrl(exhibition.value.coverUrl) : gallery.value[0]))
+const gallery = (exhibition.value.gallery ?? []).map(p => fileUrl(p))
+const cover = exhibition.value.coverUrl ? fileUrl(exhibition.value.coverUrl) : gallery[0]
 
 // 两组合并去重，按开始日期升序，最多 4 条
 const related = computed(() => {
@@ -199,8 +199,53 @@ const related = computed(() => {
 
 const registerVisible = ref(false)
 
-useSeoMeta({
+const seoDescription = computed(() => exhibition.value?.summary || toSummary(exhibition.value?.content))
+const origin = useSiteUrl()
+const toAbs = useAbsoluteUrl()
+
+usePageSeo({
   title: () => exhibition.value?.name,
-  description: () => exhibition.value?.summary || toSummary(exhibition.value?.content)
+  description: () => seoDescription.value,
+  image: cover
+})
+
+useJsonLd('exhibition-event', () => {
+  const e = exhibition.value
+  if (!e) return null
+  const images = [cover, ...gallery].filter(Boolean).map(toAbs)
+  const uniqueImages = [...new Set(images)]
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Event',
+    name: e.name,
+    description: seoDescription.value || `${e.name}（${[e.countryName, e.location].filter(Boolean).join(' · ')}）`,
+    startDate: e.startDate,
+    endDate: e.endDate || e.startDate,
+    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    eventStatus: 'https://schema.org/EventScheduled',
+    url: toAbs(`/exhibitions/${e.id}`),
+    ...(uniqueImages.length ? { image: uniqueImages } : {}),
+    location: {
+      '@type': 'Place',
+      name: e.location || e.countryName,
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: e.location || undefined,
+        addressCountry: e.countryName || undefined
+      }
+    },
+    ...(e.organizer
+      ? {
+          organizer: {
+            '@type': 'Organization',
+            name: e.organizer
+          }
+        }
+      : {
+          organizer: {
+            '@id': `${origin}/#organization`
+          }
+        })
+  }
 })
 </script>

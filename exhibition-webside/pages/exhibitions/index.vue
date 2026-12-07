@@ -220,9 +220,11 @@ const register = (e: Exhibition) => {
   registerVisible.value = true
 }
 
-useSeoMeta({
+usePageSeo({
   title: '展会列表',
+  path: '/exhibitions',
   description: () =>
-    `雅博展览海外展会目录：共 ${allCount.value} 个展会，覆盖 ${countryCount.value} 个国家，可按行业、年份、大洲、国家筛选`
+    `雅博展览海外展会目录：共 ${allCount.value} 个展会，覆盖 ${countryCount.value} 个国家，可按行业、年份、大洲、国家筛选`,
+  noindex: () => !!filters.value.q
 })
 </script>

@@ -139,8 +139,9 @@ const advantages = [
   }
 ]
 
-useSeoMeta({
+usePageSeo({
   title: '关于我们',
+  path: '/about',
   description: () =>
     profile.value[0] ?? '雅博展览专注境外展会组展，提供展位预订、展台搭建、签证行程、物流与补贴申请等一站式出展服务'
 })

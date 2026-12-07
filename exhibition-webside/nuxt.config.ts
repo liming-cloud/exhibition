@@ -61,6 +61,8 @@ export default defineNuxtConfig({
     apiBase: 'http://127.0.0.1:8080',
     public: {
       baseURL: '/',
+      // 规范线上域名，部署时可用 NUXT_PUBLIC_SITE_URL 覆盖
+      siteUrl: 'https://topexpo.com.cn',
       mock
     }
   },

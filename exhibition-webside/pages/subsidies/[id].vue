@@ -21,6 +21,20 @@
         </div>
       </dl>
       <RichContent class="mt-8" :html="detail.content" />
+
+      <section class="mt-10">
+        <h2 class="mb-4 text-lg font-semibold text-neutral-900">补贴申报常见问题</h2>
+        <div class="divide-y divide-neutral-200 rounded-lg border border-neutral-200 bg-white">
+          <details v-for="(item, idx) in subsidyFaqs" :key="item.question" :open="idx === 0" class="group p-4">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-medium text-neutral-900">
+              <span>{{ item.question }}</span>
+              <i class="fas fa-chevron-down text-xs text-neutral-400 transition-transform group-open:rotate-180"></i>
+            </summary>
+            <p class="mt-2.5 text-sm leading-relaxed text-neutral-600">{{ item.answer }}</p>
+          </details>
+        </div>
+      </section>
+
       <NuxtLink to="/subsidies" class="btn btn-ghost mt-10 px-0">
         <i class="fas fa-arrow-left text-xs"></i>返回补贴政策
       </NuxtLink>
@@ -34,6 +48,7 @@
 import AppBreadcrumb from '~/components/common/AppBreadcrumb.vue'
 import ConsultBar from '~/components/common/ConsultBar.vue'
 import RichContent from '~/components/common/RichContent.vue'
+import { subsidyFaqs } from '~/constants/site'
 
 const route = useRoute()
 const api = useApi()
@@ -49,8 +64,45 @@ if (!detail.value) {
 
 const status = computed(() => subsidyStatus(detail.value!))
 
-useSeoMeta({
+const seoDescription = computed(() => toSummary(detail.value?.content))
+const origin = useSiteUrl()
+const toAbs = useAbsoluteUrl()
+
+usePageSeo({
   title: () => detail.value?.title,
-  description: () => toSummary(detail.value?.content)
+  description: () => seoDescription.value,
+  type: 'article'
+})
+
+useJsonLd('subsidy-article', () => {
+  const d = detail.value
+  if (!d) return null
+  const url = toAbs(`/subsidies/${d.id}`)
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Article',
+        headline: d.title,
+        description: seoDescription.value,
+        url,
+        mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+        ...(d.createTime ? { datePublished: d.createTime } : {}),
+        author: { '@id': `${origin}/#organization` },
+        publisher: { '@id': `${origin}/#organization` }
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: subsidyFaqs.map(item => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.answer
+          }
+        }))
+      }
+    ]
+  }
 })
 </script>

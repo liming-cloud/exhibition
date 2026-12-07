@@ -43,8 +43,33 @@ if (!detail.value) {
   throw createError({ statusCode: 404, message: '资讯不存在', fatal: true })
 }
 
-useSeoMeta({
+const seoDescription = computed(() => toSummary(detail.value?.content))
+const origin = useSiteUrl()
+const toAbs = useAbsoluteUrl()
+const coverImage = detail.value.coverUrl ? fileUrl(detail.value.coverUrl) : undefined
+
+usePageSeo({
   title: () => detail.value?.title,
-  description: () => toSummary(detail.value?.content)
+  description: () => seoDescription.value,
+  image: coverImage,
+  type: 'article'
+})
+
+useJsonLd('news-article', () => {
+  const d = detail.value
+  if (!d) return null
+  const url = toAbs(`/news/${d.id}`)
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'NewsArticle',
+    headline: d.title,
+    description: seoDescription.value,
+    url,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+    ...(d.createTime ? { datePublished: d.createTime } : {}),
+    ...(coverImage ? { image: [toAbs(coverImage)] } : {}),
+    author: { '@id': `${origin}/#organization` },
+    publisher: { '@id': `${origin}/#organization` }
+  }
 })
 </script>
